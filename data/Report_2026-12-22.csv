@@ -1,0 +1,348 @@
+Sl No,Customer Group,Customer,Search Name,GST No,State,City,Bill To,Ship To,Profit Centre,Invoice Type,Invoice No,Invoice Dt,SO No,SO Date,PO No,PO Date,Sales Executive,Item Category,Product,Description,Serial Nos,Transporter,Shipment No,Ewb No,Ewb Dt.,BuyBack Amt,Warranty (Months),HSN,UOM,Qty,Basic Rate,Basic Value,SGST %,SGST Amt,CGST %,CGST Amt,IGST %,IGST Amt,Grand Total,Execution Days,Credit Days
+1,Vaikra Blends,FH1615 Vaikra Blends,Vaikra Blends,29AARFV2274J1ZF,Karnataka,Bengaluru,"No.386 Thotada Muniyappa Layout, Amruthahalli Bangalore
+ Bengaluru - 560092
+ Karnataka, INDIA","Vaikra Blend
+ No.386 Thotada Muniyappa Layout, Amruthahalli Bangalore, Mob - 9967929626, Kumar, Email - 
+ Bengaluru - 560092
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/74,2026-12-22,FRUT/2627/SO/140,2026-12-21,2026-12-21,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I047 IQF Strawberry,,OB,Porter,,,,0,18,8119090,KGS,60,150,9000,3,225,3,225,0,0,9450,1,30
+2,Vaikra Blends,FH1615 Vaikra Blends,Vaikra Blends,29AARFV2274J1ZF,Karnataka,Bengaluru,"No.386 Thotada Muniyappa Layout, Amruthahalli Bangalore
+ Bengaluru - 560092
+ Karnataka, INDIA","Vaikra Blend
+ No.386 Thotada Muniyappa Layout, Amruthahalli Bangalore, Mob - 9967929626, Kumar, Email - 
+ Bengaluru - 560092
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/74,2026-12-22,FRUT/2627/SO/140,2026-12-21,2026-12-21,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I059 FROZEN Fig Slice With Skin,,OB7,Porter,,,,0,18,8119090,KGS,10,275,2750,3,68.75,3,68.75,0,0,2887.5,1,30
+3,-,PC002 Compass India Food Services Privated Limited,Compass India Food Services Privated Limited,29AADCC9070A2ZS,Karnataka,Bengaluru,"Plot No:2c. Devasandra Industrial Area, 4th Cross Whitefield Cross Road.
+ Bengaluru - 560048
+ Karnataka, INDIA","Compass India Food Services Privated Limited
+ Plot No:2c. Devasandra Industrial Area, 4th Cross Whitefield Cross Road.
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/75,2026-12-22,FRUT/2627/SO/127,2026-12-21,4100310011,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I047 IQF Strawberry,,OB,Sumukham Vehicle,,,,0,18,8119090,KGS,50,488,24400,3,610,3,610,0,0,25620,1,30
+4,PH4 Food & Beverages Private Limited,FH1072 PH4 Food & Beverages Private Limited,PH4 Food & Beverages Private Limited,29AAFCP2203E1ZT,Karnataka,Bengaluru,"No.298, 100ft Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA","PH4 Food & Beverages Pvt Ltd (Smart Squar)
+ PH4 Food & Beverages Pvt Ltd (Smart Squar) 3rd Floor , Smart squar Krishna Temple Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/76,2026-12-22,FRUT/2627/SO/119,2026-12-21,-,,FR-HO-E021 Mudith Shetty,FRUT-Dried,I081 Dried Cranberry 1 Kg,,OB7,Sumukham Vehicle,,,,0,12,8134030,KGS,1,701.5,701.5,3,17.54,3,17.54,0,0,736.58,1,30
+5,PH4 Food & Beverages Private Limited,FH1072 PH4 Food & Beverages Private Limited,PH4 Food & Beverages Private Limited,29AAFCP2203E1ZT,Karnataka,Bengaluru,"No.298, 100ft Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA","PH4 Bagmane 
+ No.59/1, 59/2, Bagmane Constellation Business Park KR Puram Hobli, Ferns City, Doddanekundi Village Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/77,2026-12-22,FRUT/2627/SO/141,2026-12-22,2026-12-22,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I010 FROZEN Avocado Halves,,OB,Sumukham Vehicle,,,,0,18,8119090,KGS,5,1150,5750,3,143.75,3,143.75,0,0,6037.5,0,30
+6,PH4 Food & Beverages Private Limited,FH1072 PH4 Food & Beverages Private Limited,PH4 Food & Beverages Private Limited,29AAFCP2203E1ZT,Karnataka,Bengaluru,"No.298, 100ft Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA","PH4 Bagmane 
+ No.59/1, 59/2, Bagmane Constellation Business Park KR Puram Hobli, Ferns City, Doddanekundi Village Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/77,2026-12-22,FRUT/2627/SO/141,2026-12-22,2026-12-22,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I012 IQF Blueberry Cultivated,,OB,Sumukham Vehicle,,,,0,18,8119090,KGS,5,1435,7175,3,179.38,3,179.38,0,0,7533.76,0,30
+7,PH4 Food & Beverages Private Limited,FH1072 PH4 Food & Beverages Private Limited,PH4 Food & Beverages Private Limited,29AAFCP2203E1ZT,Karnataka,Bengaluru,"No.298, 100ft Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA","PH4 Bagmane 
+ No.59/1, 59/2, Bagmane Constellation Business Park KR Puram Hobli, Ferns City, Doddanekundi Village Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/77,2026-12-22,FRUT/2627/SO/141,2026-12-22,2026-12-22,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I067 FROZEN Corn Tortilla 3 Inch,,OB7,Sumukham Vehicle,,,,0,0,19059090,NOS,10,300,3000,0,0,0,0,0,0,3000,0,30
+8,-,FH002 12th Main Hospitality LLP (Concu),12th Main Hospitality LLP (Concu),29AADFZ2431K1ZW,Karnataka,Bengaluru,"12th main hospitality LLP, No-1089/A 12th A main road,, HAL 2nd stage, Indiranagar,, Bangalore Urban
+ Bengaluru - 550000
+ Karnataka, INDIA","12th Main Hospitality LLP 
+ NO-1089/A 12th A main road, HAL 2nd Stage, Indiranagar, Bangalore Urban 560038
+ Bengaluru - 560038
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/78,2026-12-22,FRUT/2627/SO/139,2026-12-22,-,,FR-HO-E014 Madhumitha,FRUT-Frozen,I010 FROZEN Avocado Halves,,OB,Default,,,,0,18,8119090,KGS,6,1075,6450,3,161.25,3,161.25,0,0,6772.5,0,30
+9,Agile Agri Foodwork Llp,FH033 Agile Agri Foodwork Llp,Agile Agri Foodwork Llp,29ABNFA2712M1Z5,Karnataka,Bengaluru,"No. 158, 5th Cross, Ground Floor,, Ashraya Layout Stage 2, Doddanekundi, Mahadevpura, Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA","Mr. Gaurav Jaiswal 
+ Ashraya Layout Stage 2, Doddanekundi Mahadevpura, Bangalore 560048 
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/79,2026-12-22,FRUT/2627/SO/116,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-IQF,I012 IQF Blueberry Cultivated,,OB,Default,,,,0,18,8119090,KGS,5,662,3310,3,82.75,3,82.75,0,0,3475.5,1,0
+10,Agile Agri Foodwork Llp,FH033 Agile Agri Foodwork Llp,Agile Agri Foodwork Llp,29ABNFA2712M1Z5,Karnataka,Bengaluru,"No. 158, 5th Cross, Ground Floor,, Ashraya Layout Stage 2, Doddanekundi, Mahadevpura, Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA","Mr. Gaurav Jaiswal 
+ Ashraya Layout Stage 2, Doddanekundi Mahadevpura, Bangalore 560048 
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/79,2026-12-22,FRUT/2627/SO/116,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-IQF,I023 IQF Blackberry IQF 1Kg,,OB,Default,,,,0,0,8112090,KGS,5,825,4125,3,103.13,3,103.13,0,0,4331.26,1,0
+11,Agile Agri Foodwork Llp,FH033 Agile Agri Foodwork Llp,Agile Agri Foodwork Llp,29ABNFA2712M1Z5,Karnataka,Bengaluru,"No. 158, 5th Cross, Ground Floor,, Ashraya Layout Stage 2, Doddanekundi, Mahadevpura, Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA","Mr. Gaurav Jaiswal 
+ Ashraya Layout Stage 2, Doddanekundi Mahadevpura, Bangalore 560048 
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/79,2026-12-22,FRUT/2627/SO/116,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-Frozen,I048 Frozen Alphonso Mango Slices,,OB,Default,,,,0,18,8119090,KGS,5,350,1750,3,43.75,3,43.75,0,0,1837.5,1,0
+12,Agile Agri Foodwork Llp,FH033 Agile Agri Foodwork Llp,Agile Agri Foodwork Llp,29ABNFA2712M1Z5,Karnataka,Bengaluru,"No. 158, 5th Cross, Ground Floor,, Ashraya Layout Stage 2, Doddanekundi, Mahadevpura, Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA","Mr. Gaurav Jaiswal 
+ Ashraya Layout Stage 2, Doddanekundi Mahadevpura, Bangalore 560048 
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/79,2026-12-22,FRUT/2627/SO/116,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-IQF,I179 IQF Premium Berry Mix 1Kg,,OB1,Default,,,,0,18,8119090,KGS,15,615,9225,3,230.63,3,230.63,0,0,9686.26,1,0
+13,Agile Agri Foodwork Llp,FH033 Agile Agri Foodwork Llp,Agile Agri Foodwork Llp,29ABNFA2712M1Z5,Karnataka,Bengaluru,"No. 158, 5th Cross, Ground Floor,, Ashraya Layout Stage 2, Doddanekundi, Mahadevpura, Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA","Mr. Gaurav Jaiswal 
+ Ashraya Layout Stage 2, Doddanekundi Mahadevpura, Bangalore 560048 
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/79,2026-12-22,FRUT/2627/SO/116,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-IQF,I047 IQF Strawberry,,OB,Default,,,,0,18,8119090,KGS,5,390.47,1952.35,3,48.81,3,48.81,0,0,2049.97,1,0
+14,Agile Agri Foodwork Llp,FH033 Agile Agri Foodwork Llp,Agile Agri Foodwork Llp,29ABNFA2712M1Z5,Karnataka,Bengaluru,"No. 158, 5th Cross, Ground Floor,, Ashraya Layout Stage 2, Doddanekundi, Mahadevpura, Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA","Mr. Gaurav Jaiswal 
+ Ashraya Layout Stage 2, Doddanekundi Mahadevpura, Bangalore 560048 
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/79,2026-12-22,FRUT/2627/SO/116,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-IQF,I042 IQF Sour Cherry,,OB-3,Default,,,,0,18,8119090,KGS,5,795,3975,3,99.38,3,99.38,0,0,4173.76,1,0
+15,Agile Agri Foodwork Llp,FH033 Agile Agri Foodwork Llp,Agile Agri Foodwork Llp,29ABNFA2712M1Z5,Karnataka,Bengaluru,"No. 158, 5th Cross, Ground Floor,, Ashraya Layout Stage 2, Doddanekundi, Mahadevpura, Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA","Mr. Gaurav Jaiswal 
+ Ashraya Layout Stage 2, Doddanekundi Mahadevpura, Bangalore 560048 
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/79,2026-12-22,FRUT/2627/SO/116,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-IQF,I036 IQF Cranberry 1Kg,,OB,Default,,,,0,0,8119090,KGS,3,550,1650,3,41.25,3,41.25,0,0,1732.5,1,0
+16,-,PO004 Online Orders ( FRUT ),Online Orders ( FRUT ),-,Karnataka,Bengaluru,"-
+ Bengaluru - 56
+ Karnataka, INDIA","Muhammad Khatri
+ RNA Liberty Apartments Srishti Road Vijay Park Mira Road East Type 3 , 204 401107 Mira Bhayandar MH
+ BHANDARA - 401107
+ Maharashtra, INDIA",,PRODUCT,FRUT/2627/INV/80,2026-12-22,FRUT/2627/SO/126,2026-12-21,WhatsApp,,FR-HO-E014 Madhumitha,FRUT-Ambient,I088 Blueberry Cultivated Filling 500 gms,,Ambient OB3,Default,,,,0,12,20079990,KGS,1,304,304,3,7.6,3,7.6,0,0,319.2,1,0
+17,-,PO004 Online Orders ( FRUT ),Online Orders ( FRUT ),-,Karnataka,Bengaluru,"-
+ Bengaluru - 56
+ Karnataka, INDIA","Muhammad Khatri
+ RNA Liberty Apartments Srishti Road Vijay Park Mira Road East Type 3 , 204 401107 Mira Bhayandar MH
+ BHANDARA - 401107
+ Maharashtra, INDIA",,PRODUCT,FRUT/2627/INV/80,2026-12-22,FRUT/2627/SO/126,2026-12-21,WhatsApp,,FR-HO-E014 Madhumitha,FRUT-Ambient,I087 Strawberry Filling 500 gms,,OB7,Default,,,,0,12,20079990,KGS,1,240.28,240.28,3,6.01,3,6.01,0,0,252.3,1,0
+18,-,PO004 Online Orders ( FRUT ),Online Orders ( FRUT ),-,Karnataka,Bengaluru,"-
+ Bengaluru - 56
+ Karnataka, INDIA","B A NAVEEN KUMAR
+ 2-1273/4 Nalanda nagar, B V Reddy colony 517001 Chittoor AP
+ Chittor District - 517001 
+ Andhra Pradesh, INDIA",,PRODUCT,FRUT/2627/INV/81,2026-12-22,FRUT/2627/SO/117,2026-12-21,-,,FR-HO-E014 Madhumitha,FRUT-Dried,I074 Dried Cranberry 300 gms,,OB7,Default,,,,0,12,8134030,KGS,1,347,347,3,8.68,3,8.68,0,0,364.36,1,0
+19,-,PO004 Online Orders ( FRUT ),Online Orders ( FRUT ),-,Karnataka,Bengaluru,"-
+ Bengaluru - 56
+ Karnataka, INDIA","Bidisha Ray
+ #3051, Prestige Sunnyside Oak 3, Doddakannelli - Kaadubeesanahalli Road, Near New Horizon Gurukul School, Bhoganhalli 560103 Bengaluru KA
+ Bengaluru - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/82,2026-12-22,FRUT/2627/SO/137,2026-12-21,WA#1128,,FR-HO-E014 Madhumitha,FRUT-Ambient,I087 Strawberry Filling 500 gms,,OB7,By Self,,,,0,12,20079990,KGS,1,231.42,231.42,3,5.79,3,5.79,0,0,243,1,0
+20,PH4 Food & Beverages Private Limited,FH1072 PH4 Food & Beverages Private Limited,PH4 Food & Beverages Private Limited,29AAFCP2203E1ZT,Karnataka,Bengaluru,"No.298, 100ft Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA","PH4 Bagmane 
+ No.59/1, 59/2, Bagmane Constellation Business Park KR Puram Hobli, Ferns City, Doddanekundi Village Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/83,2026-12-22,FRUT/2627/SO/144,2026-12-22,22-12-2026/1,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I010 FROZEN Avocado Halves,,OB,Sumukham Vehicle,,,,0,18,8119090,KGS,5,1150,5750,3,143.75,3,143.75,0,0,6037.5,0,30
+21,PH4 Food & Beverages Private Limited,FH1072 PH4 Food & Beverages Private Limited,PH4 Food & Beverages Private Limited,29AAFCP2203E1ZT,Karnataka,Bengaluru,"No.298, 100ft Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA","PH4 Bagmane 
+ No.59/1, 59/2, Bagmane Constellation Business Park KR Puram Hobli, Ferns City, Doddanekundi Village Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/83,2026-12-22,FRUT/2627/SO/144,2026-12-22,22-12-2026/1,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I012 IQF Blueberry Cultivated,,OB,Sumukham Vehicle,,,,0,18,8119090,KGS,5,575,2875,3,71.88,3,71.88,0,0,3018.76,0,30
+22,PH4 Food & Beverages Private Limited,FH1072 PH4 Food & Beverages Private Limited,PH4 Food & Beverages Private Limited,29AAFCP2203E1ZT,Karnataka,Bengaluru,"No.298, 100ft Road, Indiranagar, Bangalore
+ Bengaluru - 560038
+ Karnataka, INDIA","PH4 Bagmane 
+ No.59/1, 59/2, Bagmane Constellation Business Park KR Puram Hobli, Ferns City, Doddanekundi Village Bangalore
+ Bengaluru - 560048
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/83,2026-12-22,FRUT/2627/SO/144,2026-12-22,22-12-2026/1,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I067 FROZEN Corn Tortilla 3 Inch,,OB7,Sumukham Vehicle,,,,0,0,19059090,NOS,10,300,3000,0,0,0,0,0,0,3000,0,30
+23,Crew Commune Llp,FH308 Crew Commune Llp,Crew Commune Llp,,TAMILNADU,SALEM,"T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA","Crew Commune Llp
+ T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA",,PRODUCT,FRUT/2627/INV/84,2026-12-22,FRUT/2627/SO/118,2026-12-21,-,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I179 IQF Premium Berry Mix 1Kg,,OB1,Bus Parcel,,,,0,18,8119090,KGS,7,768.75,5381.25,0,0,0,0,5,269.06,5650.31,1,0
+24,Crew Commune Llp,FH308 Crew Commune Llp,Crew Commune Llp,,TAMILNADU,SALEM,"T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA","Crew Commune Llp
+ T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA",,PRODUCT,FRUT/2627/INV/84,2026-12-22,FRUT/2627/SO/118,2026-12-21,-,,FR-HO-E021 Mudith Shetty,PACKING MATERIAL,TCS Thermocol,,,Bus Parcel,,,,0,0,8119090,NOS,1,300,300,0,0,0,0,5,15,315,1,0
+25,Crew Commune Llp,FH308 Crew Commune Llp,Crew Commune Llp,,TAMILNADU,SALEM,"T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA","Crew Commune Llp
+ T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA",,PRODUCT,FRUT/2627/INV/84,2026-12-22,FRUT/2627/SO/118,2026-12-21,-,,FR-HO-E021 Mudith Shetty,PACKING MATERIAL,DIS Dry Ice,,,Bus Parcel,,,,0,0,8119090,KGS,1,500,500,0,0,0,0,5,25,525,1,0
+26,Crew Commune Llp,FH308 Crew Commune Llp,Crew Commune Llp,,TAMILNADU,SALEM,"T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA","Crew Commune Llp
+ T.S No. 28,29 and 30, Seerangappalyam,, Hasthampatti Police Station, Salem
+ SALEM - 
+ TAMILNADU, INDIA",,PRODUCT,FRUT/2627/INV/84,2026-12-22,FRUT/2627/SO/118,2026-12-21,-,,FR-HO-E021 Mudith Shetty,NON INVENTORY,I072 Freight Charges,,,Bus Parcel,,,,0,0,8119090,NOS,1,400,400,0,0,0,0,5,20,420,1,0
+27,Bliss Chocolates India Pvt Ltd ( Mumbai),FH169 Bliss Chocolates India Pvt Ltd ( Mumbai),Bliss Chocolates India Pvt Ltd ( Mumbai),27AAGCB2435F1ZY,Maharashtra,Thane,"Indiplex-IV, Shanti Vidya Nagari Road,, Near Reliance Receiving Station,, Village Ghodbunder, Mira Road (East),, Thane, Mumbai
+ Thane - 
+ Maharashtra, INDIA","Bliss Chocolates India Pvt Ltd ( Mumbai)
+ Indiplex-IV, Shanti Vidya Nagari Road,, Near Reliance Receiving Station,, Village Ghodbunder, Mira Road (East),, Thane, Mumbai
+ Thane - 
+ Maharashtra, INDIA",,PRODUCT,FRUT/2627/INV/86,2026-12-22,FRUT/2627/SO/147,2026-12-22,PUR-ORD-MUM-2026-03354,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I069 Banana Puree,,OB1,Anand Travels,,,,0,0,20079990,KGS,100,185,18500,0,0,0,0,5,925,19425,0,45
+28,Agropine Foods Private Limited,PA009 Agropine Foods Private Limited,Agropine Foods Private Limited,32ABGCA6869F1ZK,Kerala,ERNAKULAM,"Ward 3-Paipra East, Door 268 B, pendanath(h), Pezhakkappilly, Muvattupuzha
+ ERNAKULAM - 686673
+ Kerala, INDIA","Ernakulam
+ Agropine Foods Private Limited Ward 3-Paipra East, Door 268 B, pendanath( h), Pezhakkappilly, Muvattupuzha, Ernakulam
+ ERNAKULAM - 686673
+ Kerala, INDIA",,PRODUCT,FRUT/2627/INV/87,2026-12-22,FRUT/2627/SO/131,2026-12-21,AFPL/PO/2026/004,,FR-HO-E002 Rajesh Menon,FRUT-IQF,I122 IQF Berry Mix 200 gms,,OB7,SPA Travels,,,,0,18,8119099,KGS,20,261,5220,0,0,0,0,5,261,5481,1,0
+29,Agropine Foods Private Limited,PA009 Agropine Foods Private Limited,Agropine Foods Private Limited,32ABGCA6869F1ZK,Kerala,ERNAKULAM,"Ward 3-Paipra East, Door 268 B, pendanath(h), Pezhakkappilly, Muvattupuzha
+ ERNAKULAM - 686673
+ Kerala, INDIA","Ernakulam
+ Agropine Foods Private Limited Ward 3-Paipra East, Door 268 B, pendanath( h), Pezhakkappilly, Muvattupuzha, Ernakulam
+ ERNAKULAM - 686673
+ Kerala, INDIA",,PRODUCT,FRUT/2627/INV/87,2026-12-22,FRUT/2627/SO/131,2026-12-21,AFPL/PO/2026/004,,FR-HO-E002 Rajesh Menon,FRUT-IQF,I125 IQF Black Berry 200 gms,,OB7,SPA Travels,,,,0,18,8119090,KGS,15,261,3915,0,0,0,0,5,195.75,4110.75,1,0
+30,Agropine Foods Private Limited,PA009 Agropine Foods Private Limited,Agropine Foods Private Limited,32ABGCA6869F1ZK,Kerala,ERNAKULAM,"Ward 3-Paipra East, Door 268 B, pendanath(h), Pezhakkappilly, Muvattupuzha
+ ERNAKULAM - 686673
+ Kerala, INDIA","Ernakulam
+ Agropine Foods Private Limited Ward 3-Paipra East, Door 268 B, pendanath( h), Pezhakkappilly, Muvattupuzha, Ernakulam
+ ERNAKULAM - 686673
+ Kerala, INDIA",,PRODUCT,FRUT/2627/INV/87,2026-12-22,FRUT/2627/SO/131,2026-12-21,AFPL/PO/2026/004,,FR-HO-E002 Rajesh Menon,FRUT-IQF,I121 IQF Cranberry 200 gms,,OB7,SPA Travels,,,,0,18,8119091,KGS,10,225,2250,0,0,0,0,5,112.5,2362.5,1,0
+31,Agropine Foods Private Limited,PA009 Agropine Foods Private Limited,Agropine Foods Private Limited,32ABGCA6869F1ZK,Kerala,ERNAKULAM,"Ward 3-Paipra East, Door 268 B, pendanath(h), Pezhakkappilly, Muvattupuzha
+ ERNAKULAM - 686673
+ Kerala, INDIA","Ernakulam
+ Agropine Foods Private Limited Ward 3-Paipra East, Door 268 B, pendanath( h), Pezhakkappilly, Muvattupuzha, Ernakulam
+ ERNAKULAM - 686673
+ Kerala, INDIA",,PRODUCT,FRUT/2627/INV/87,2026-12-22,FRUT/2627/SO/131,2026-12-21,AFPL/PO/2026/004,,FR-HO-E002 Rajesh Menon,FRUT-IQF,I118 IQF Raspberry 200 gms,,OB7,SPA Travels,,,,0,18,8119090,KGS,10,346.8,3468,0,0,0,0,5,173.4,3641.4,1,0
+32,Agropine Foods Private Limited,PA009 Agropine Foods Private Limited,Agropine Foods Private Limited,32ABGCA6869F1ZK,Kerala,ERNAKULAM,"Ward 3-Paipra East, Door 268 B, pendanath(h), Pezhakkappilly, Muvattupuzha
+ ERNAKULAM - 686673
+ Kerala, INDIA","Ernakulam
+ Agropine Foods Private Limited Ward 3-Paipra East, Door 268 B, pendanath( h), Pezhakkappilly, Muvattupuzha, Ernakulam
+ ERNAKULAM - 686673
+ Kerala, INDIA",,PRODUCT,FRUT/2627/INV/87,2026-12-22,FRUT/2627/SO/131,2026-12-21,AFPL/PO/2026/004,,FR-HO-E002 Rajesh Menon,FRUT-IQF,I119 IQF Strawberry 200 gms,,"08, OB7",SPA Travels,,,,0,18,8119090,KGS,20,177,3540,0,0,0,0,5,177,3717,1,0
+33,Agropine Foods Private Limited,PA009 Agropine Foods Private Limited,Agropine Foods Private Limited,32ABGCA6869F1ZK,Kerala,ERNAKULAM,"Ward 3-Paipra East, Door 268 B, pendanath(h), Pezhakkappilly, Muvattupuzha
+ ERNAKULAM - 686673
+ Kerala, INDIA","Ernakulam
+ Agropine Foods Private Limited Ward 3-Paipra East, Door 268 B, pendanath( h), Pezhakkappilly, Muvattupuzha, Ernakulam
+ ERNAKULAM - 686673
+ Kerala, INDIA",,PRODUCT,FRUT/2627/INV/87,2026-12-22,FRUT/2627/SO/131,2026-12-21,AFPL/PO/2026/004,,FR-HO-E002 Rajesh Menon,FRUT-IQF,I117 IQF Blue Berry 200 gms,,OB7,SPA Travels,,,,0,18,8119092,KGS,15,195,2925,0,0,0,0,5,146.25,3071.25,1,0
+34,Agropine Foods Private Limited,PA009 Agropine Foods Private Limited,Agropine Foods Private Limited,32ABGCA6869F1ZK,Kerala,ERNAKULAM,"Ward 3-Paipra East, Door 268 B, pendanath(h), Pezhakkappilly, Muvattupuzha
+ ERNAKULAM - 686673
+ Kerala, INDIA","Ernakulam
+ Agropine Foods Private Limited Ward 3-Paipra East, Door 268 B, pendanath( h), Pezhakkappilly, Muvattupuzha, Ernakulam
+ ERNAKULAM - 686673
+ Kerala, INDIA",,PRODUCT,FRUT/2627/INV/87,2026-12-22,FRUT/2627/SO/131,2026-12-21,AFPL/PO/2026/004,,FR-HO-E002 Rajesh Menon,FRUT-Frozen,I010 FROZEN Avocado Halves,,OB,SPA Travels,,,,0,18,8119090,KGS,2,1320,2640,0,0,0,0,5,132,2772,1,0
+35,Spreaders Foods Solutions,FH1382 Spreaders Foods Solutions,Spreaders Foods Solutions,36AIDPD0277F1ZO,Telangana,Hyderabad,"Beside Lanco Hills Residential Tower, 1st Floor, Plot No 15/4, Sai Vaibhav Layout, Beside Lanco hills Apt’s, Chitrapuri Colony, Hyderabad, Mob - 9885679816, 8712100278, Email - arvinddeshmukh@spreadersfoodsolutions.com
+ Hyderabad - 
+ Telangana, INDIA",######,,PRODUCT,FRUT/2627/INV/88,2026-12-22,FRUT/2627/SO/151,2026-12-22,-,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I012 IQF Blueberry Cultivated,,OB,Jabbar Travel,,,,0,18,8119090,KGS,20,662,13240,0,0,0,0,5,662,13902,0,30
+36,Spreaders Foods Solutions,FH1382 Spreaders Foods Solutions,Spreaders Foods Solutions,36AIDPD0277F1ZO,Telangana,Hyderabad,"Beside Lanco Hills Residential Tower, 1st Floor, Plot No 15/4, Sai Vaibhav Layout, Beside Lanco hills Apt’s, Chitrapuri Colony, Hyderabad, Mob - 9885679816, 8712100278, Email - arvinddeshmukh@spreadersfoodsolutions.com
+ Hyderabad - 
+ Telangana, INDIA",######,,PRODUCT,FRUT/2627/INV/88,2026-12-22,FRUT/2627/SO/151,2026-12-22,-,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I047 IQF Strawberry,,OB,Jabbar Travel,,,,0,18,8119090,KGS,20,390.47,7809.4,0,0,0,0,5,390.47,8199.87,0,30
+37,Spreaders Foods Solutions,FH1382 Spreaders Foods Solutions,Spreaders Foods Solutions,36AIDPD0277F1ZO,Telangana,Hyderabad,"Beside Lanco Hills Residential Tower, 1st Floor, Plot No 15/4, Sai Vaibhav Layout, Beside Lanco hills Apt’s, Chitrapuri Colony, Hyderabad, Mob - 9885679816, 8712100278, Email - arvinddeshmukh@spreadersfoodsolutions.com
+ Hyderabad - 
+ Telangana, INDIA",######,,PRODUCT,FRUT/2627/INV/88,2026-12-22,FRUT/2627/SO/151,2026-12-22,-,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I054 FROZEN Vietnam Avocado Halves,,OB7,Jabbar Travel,,,,0,0,8119090,KGS,40,475,19000,0,0,0,0,5,950,19950,0,30
+38,Zenforest cafe,FH1701 Zenforest cafe,Zenforest cafe,29AAKCB8328B1ZM,Karnataka,Bengaluru,"209 6th main 7th cross Canara bank layout, Kodigehalli
+ Bengaluru - 
+ Karnataka, INDIA","Zenforest cafe
+ 209 6th main 7th cross Canara bank layout, Kodigehalli
+ Bengaluru - 
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/89,2026-12-22,FRUT/2627/SO/155,2026-12-22,-,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I048 Frozen Alphonso Mango Slices,,OB,Porter,,,,0,18,8119090,KGS,4,495,1980,3,49.5,3,49.5,0,0,2079,0,0
+39,Zenforest cafe,FH1701 Zenforest cafe,Zenforest cafe,29AAKCB8328B1ZM,Karnataka,Bengaluru,"209 6th main 7th cross Canara bank layout, Kodigehalli
+ Bengaluru - 
+ Karnataka, INDIA","Zenforest cafe
+ 209 6th main 7th cross Canara bank layout, Kodigehalli
+ Bengaluru - 
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/89,2026-12-22,FRUT/2627/SO/155,2026-12-22,-,,FR-HO-E021 Mudith Shetty,FRUT-IQF,I047 IQF Strawberry,,OB,Porter,,,,0,18,8119090,KGS,6,488.09,2928.54,3,73.21,3,73.21,0,0,3074.96,0,0
+40,High Laban,PI001 High Laban,High Laban,29EJHPP3667N1Z8,Karnataka,BANGALORE RURAL,"High Laban
+ GROUND FLOOR, 16 HAL 3RD STAGE, Jeevan Bima Nagar, Jeevan Bhima Nagar, Main 
+ Road, Bus Stop, Jeevan Bima Nagar, Bengaluru, Bengaluru Urban
+ BANGALORE RURAL - 560075
+ Karnataka, INDIA","High Laban
+ High Laban
+ GROUND FLOOR, 16 HAL 3RD STAGE, Jeevan Bima Nagar, Jeevan Bhima Nagar, Main 
+ Road, Bus Stop, Jeevan Bima Nagar, Bengaluru, Bengaluru Urban
+ BANGALORE RURAL - 560075
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/90,2026-12-22,FRUT/2627/SO/148,2026-12-22,WA-22122026-02,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I029 FROZEN Totapuri Mango Diced,,OB,Porter,,,,0,0,8119090,KGS,1,437.5,437.5,3,10.94,3,10.94,0,0,459.38,0,0
+41,High Laban,PI001 High Laban,High Laban,29EJHPP3667N1Z8,Karnataka,BANGALORE RURAL,"High Laban
+ GROUND FLOOR, 16 HAL 3RD STAGE, Jeevan Bima Nagar, Jeevan Bhima Nagar, Main 
+ Road, Bus Stop, Jeevan Bima Nagar, Bengaluru, Bengaluru Urban
+ BANGALORE RURAL - 560075
+ Karnataka, INDIA","High Laban
+ High Laban
+ GROUND FLOOR, 16 HAL 3RD STAGE, Jeevan Bima Nagar, Jeevan Bhima Nagar, Main 
+ Road, Bus Stop, Jeevan Bima Nagar, Bengaluru, Bengaluru Urban
+ BANGALORE RURAL - 560075
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/90,2026-12-22,FRUT/2627/SO/148,2026-12-22,WA-22122026-02,,FR-HO-E005 Nishi P.B,FRUT-IQF,I012 IQF Blueberry Cultivated,,OB,Porter,,,,0,18,8119090,KGS,1,827.5,827.5,3,20.69,3,20.69,0,0,868.88,0,0
+42,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-IQF,I047 IQF Strawberry,,OB,By Self,,,,0,18,8119090,KGS,1,165,165,3,4.13,3,4.13,0,0,173.26,0,0
+43,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-IQF,I012 IQF Blueberry Cultivated,,OB,By Self,,,,0,18,8119090,KGS,1,385,385,3,9.63,3,9.63,0,0,404.26,0,0
+44,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I040 FROZEN Jamun Slice,,OB,By Self,,,,0,18,8119090,KGS,1,275,275,3,6.88,3,6.88,0,0,288.76,0,0
+45,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I011 FROZEN Jamun Puree,,OB,By Self,,,,0,18,8119090,KGS,1,295,295,3,7.38,3,7.38,0,0,309.76,0,0
+46,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I006 FROZEN Custard Apple Pulp,,OB,By Self,,,,0,18,8119090,KGS,1,375,375,3,9.38,3,9.38,0,0,393.76,0,0
+47,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-IQF,I183 IQF Mulberry 1 Kg,,3,By Self,,,,0,18,8119090,NOS,2,625,1250,3,31.25,3,31.25,0,0,1312.5,0,0
+48,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I046 FROZEN Passion Frut Puree Seedless,,OB,By Self,,,,0,18,8119090,KGS,1,785,785,3,19.63,3,19.63,0,0,824.26,0,0
+49,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I044 FROZEN Strawberry Puree,,OB,By Self,,,,0,18,20079990,KGS,1,675,675,3,16.88,3,16.88,0,0,708.76,0,0
+50,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-IQF,I027 IQF Raspberry 1Kg,,OB,By Self,,,,0,18,8119090,KGS,1,1150,1150,3,28.75,3,28.75,0,0,1207.5,0,0
+51,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-IQF,I042 IQF Sour Cherry,,OB-3,By Self,,,,0,18,8119090,KGS,1,795,795,3,19.88,3,19.88,0,0,834.76,0,0
+52,-,PS003 Symega Food Ingredients Limited,Symega Food Ingredients Limited,29AAKCS0062P1ZT,Karnataka,BANGALORE RURAL,"rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA","Symega Food Ingredients Limited
+ rd Floor Embassy Signet, Cessna Business, Park, Kadubeesanahalli, 
+ BANGALORE RURAL - 560103
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/91,2026-12-22,FRUT/2627/SO/158,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-IQF,I036 IQF Cranberry 1Kg,,OB,By Self,,,,0,0,8119090,KGS,1,550,550,3,13.75,3,13.75,0,0,577.5,0,0
+53,-,PO004 Online Orders ( FRUT ),Online Orders ( FRUT ),-,Karnataka,Bengaluru,"-
+ Bengaluru - 56
+ Karnataka, INDIA","Arjun Buzz N Dunn
+ Stall # 2, Prestige Tranquility Club house Budigere Cross 560049 Bommenahalli KA
+ Bengaluru - 560049
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/92,2026-12-22,FRUT/2627/SO/143,2026-12-22,#1129,,FR-HO-E014 Madhumitha,FRUT-IQF,I131 IQF Blue Berry Cultivated 400 gms,,OB7,Default,,,,0,18,8119092,KGS,1,558.2,558.2,3,13.96,3,13.96,0,0,586.12,0,0
+54,-,PO004 Online Orders ( FRUT ),Online Orders ( FRUT ),-,Karnataka,Bengaluru,"-
+ Bengaluru - 56
+ Karnataka, INDIA","Arjun Buzz N Dunn
+ Stall # 2, Prestige Tranquility Club house Budigere Cross 560049 Bommenahalli KA
+ Bengaluru - 560049
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/92,2026-12-22,FRUT/2627/SO/143,2026-12-22,#1129,,FR-HO-E014 Madhumitha,FRUT-IQF,I133 IQF Strawberry 400 gms,,OB7,Default,,,,0,18,8119090,KGS,2,505.18,1010.36,3,25.26,3,25.26,0,0,1060.88,0,0
+55,-,PO004 Online Orders ( FRUT ),Online Orders ( FRUT ),-,Karnataka,Bengaluru,"-
+ Bengaluru - 56
+ Karnataka, INDIA","Sarah Verghese
+ 1/1 8th Main Road S T Bed Layout Koramangala 560047 Bengaluru KA
+ Bengaluru - 560047 
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/93,2026-12-22,FRUT/2627/SO/145,2026-12-22,#1130,,FR-HO-E014 Madhumitha,FRUT-IQF,I121 IQF Cranberry 200 gms,,OB7,Default,,,,0,18,8119090,KGS,3,321.42,964.26,3,24.11,3,24.11,0,0,1012.48,0,0
+56,-,PC003 Cosmos Venture Solutions,Cosmos Venture Solutions,29CLJPA6141G1Z7,Karnataka,Bengaluru,"No.86, K No.3172, NK F layout, NA, Bellahalli, Bengaluru, Bengaluru Urban
+ Bengaluru - 560064
+ Karnataka, INDIA","Cosmos Venture Solutions
+ No.86, K No.3172, NK F layout, NA, Bellahalli, Bengaluru, Bengaluru Urban
+ Bengaluru - 560064
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/94,2026-12-22,FRUT/2627/SO/157,2026-12-22,-,,FR-HO-E021 Mudith Shetty,FRUT-Frozen,I060 FROZEN Coconut Shreded,,OB,Porter,,,,0,18,8119090,KGS,20,170,3400,3,85,3,85,0,0,3570,0,0
+57,-,PF001 FOURSTATES FOOD VENTURES LLP,FOURSTATES FOOD VENTURES LLP,29AALFF2824L1Z1,Karnataka,Bengaluru,"Four States, 2nd Floor, SKS, #832, 24th Main Road, 2nd Phase JP Nagar,
+ Bengaluru - 560078
+ Karnataka, INDIA","FOURSTATES FOOD VENTURES LLP
+ Four States, 2nd Floor, SKS, #832, 24th Main Road, 2nd Phase JP Nagar,
+ Bengaluru - 560078
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/95,2026-12-22,FRUT/2627/SO/149,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I045 FROZEN Passion Frut Puree With Seed,,OB,Porter,,,,0,18,8119090,KGS,1,937.5,937.5,3,23.44,3,23.44,0,0,984.38,0,0
+58,-,PF001 FOURSTATES FOOD VENTURES LLP,FOURSTATES FOOD VENTURES LLP,29AALFF2824L1Z1,Karnataka,Bengaluru,"Four States, 2nd Floor, SKS, #832, 24th Main Road, 2nd Phase JP Nagar,
+ Bengaluru - 560078
+ Karnataka, INDIA","FOURSTATES FOOD VENTURES LLP
+ Four States, 2nd Floor, SKS, #832, 24th Main Road, 2nd Phase JP Nagar,
+ Bengaluru - 560078
+ Karnataka, INDIA",,PRODUCT,FRUT/2627/INV/95,2026-12-22,FRUT/2627/SO/149,2026-12-22,WA-22122026-05,,FR-HO-E005 Nishi P.B,FRUT-Frozen,I006 FROZEN Custard Apple Pulp,,OB,Porter,,,,0,18,8119090,KGS,1,468.75,468.75,3,11.72,3,11.72,0,0,492.19,0,0
