@@ -1032,7 +1032,7 @@ function analyzeRows(rows) {
     { code:'CHK-08', label:'UOM Mismatch ("kg" in SKU, UOM = "NOS")', sev:'Low', count: uomMisProds.length, exposure: r2(uomMisProds.reduce((s,p)=>s+p.basic,0)), detail: uomMisProds.map(p=>p.product).join(', ') || 'None', action:'Align SKU pack unit to KGS or confirm inventory conversion rule in ERP.' },
     { code:'CHK-09', label:'Invoices > ₹50,000 GT Without E-Way Bill', sev:'High', count: ewbInvs.length, exposure: r2(ewbInvs.reduce((s,i)=>s+i.gt,0)), detail: ewbInvs.map(i=>i.invoiceNo).join(', ') || 'All below ₹50k or covered', action:'Generate E-Way Bill for invoices exceeding ₹50,000 GT (check consolidated dispatch rules).' },
     { code:'CHK-10', label:'ERP Rounded Tax % (Shows 3% vs 2.5% Actual)', sev:'Low', count: roundTaxRows.length, exposure: 0, detail:`${roundTaxRows.length} Karnataka row(s)`, action:'Format tax-rate export column to 2 decimals (2.50%) to avoid false 6% tax alerts.' },
-  ]];
+  ];
 
   // Reconciliation checks
   const qtyRateSum = r2(rows.reduce((s, r) => s + r.qty * r.basicRate, 0));
