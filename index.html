@@ -329,6 +329,126 @@
       .topbar-inner { padding: 10px 12px; }
       .main { padding: 12px; }
     }
+    /* ===== Dispatch Tracker Tab ===== */
+.btn-wa { background: #16A34A; color: #fff; }
+.btn-wa:hover { background: #15803D; }
+
+.dp-reason-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.dp-inline-select,
+.dp-inline-input {
+  width: 100%;
+  min-width: 140px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  border: 1px solid var(--border-md);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+}
+.dp-inline-select.status-dispatched {
+  background: var(--pass-bg);
+  color: var(--pass-fg);
+  border-color: #86EFAC;
+  font-weight: 700;
+}
+.dp-inline-select.status-not-dispatched {
+  background: var(--high-bg);
+  color: var(--high-fg);
+  border-color: #FCA5A5;
+  font-weight: 700;
+}
+.dp-inline-select.status-so-pending {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-color: #FCD34D;
+  font-weight: 700;
+}
+.dp-inline-select.status-partial,
+.dp-inline-select.status-transit {
+  background: #DBEAFE;
+  color: #1E40AF;
+  border-color: #93C5FD;
+  font-weight: 700;
+}
+.dp-reason-missing {
+  border: 2px solid var(--crimson) !important;
+  background: #FFF5F5 !important;
+}
+.dp-tiny-note {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.dp-match-tag {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+.dp-row-not-dispatched td:first-child { box-shadow: inset 3.5px 0 0 var(--crimson); }
+.dp-row-so-pending td:first-child { box-shadow: inset 3.5px 0 0 var(--amber); }
+.dp-row-partial td:first-child,
+.dp-row-transit td:first-child { box-shadow: inset 3.5px 0 0 #2563EB; }
+.dp-row-dispatched td:first-child { box-shadow: inset 3.5px 0 0 var(--pass-fg); }
+
+.dp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.dp-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dp-form-field label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.dp-form-field.span-2 { grid-column: span 2; }
+.dp-share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.dp-preview-area {
+  width: 100%;
+  min-height: 270px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  background: #F8FAFC;
+  border: 1px solid var(--border-md);
+  border-radius: 8px;
+  padding: 12px;
+  resize: vertical;
+  color: #0F172A;
+}
+@media (max-width: 1024px) {
+  .dp-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dp-form-field.span-2 { grid-column: span 2; }
+}
+@media (max-width: 600px) {
+  .dp-form-grid { grid-template-columns: 1fr; }
+  .dp-form-field.span-2 { grid-column: span 1; }
+}
   </style>
 </head>
 <body>
@@ -359,6 +479,7 @@
       <button class="tab active" data-tab="summary" onclick="switchTab('summary')">Summary</button>
       <button class="tab" data-tab="trend" onclick="switchTab('trend')">Daily Trend <span class="count-pill" id="tabDaysCount">1d</span></button>
       <button class="tab" data-tab="invoices" onclick="switchTab('invoices')">Invoice Register <span class="count-pill" id="tabInvCount">21</span></button>
+      <button class="tab" data-tab="dispatch" onclick="switchTab('dispatch')">Dispatch Tracker <span class="count-pill alert" id="tabDispatchPendingCount">0</span></button>
       <button class="tab" data-tab="products" onclick="switchTab('products')">Products &amp; Pricing</button>
       <button class="tab" data-tab="audit" onclick="switchTab('audit')">Audit Flags <span class="count-pill alert" id="tabAuditCount">0</span></button>
       <button class="tab" data-tab="upload" onclick="switchTab('upload')">Upload &amp; G-Sheet Sync</button>
@@ -491,6 +612,194 @@
         </div>
       </div>
       <div class="table-wrap"><table id="tblInvoices"></table></div>
+    </div>
+  </section>
+  <!-- ===================== TAB: DISPATCH TRACKER ===================== -->
+  <section id="tab-dispatch" class="tab-panel">
+    <div class="kpi-grid" id="dpKpiGrid"></div>
+
+    <div class="dp-reason-strip" id="dpReasonStrip"></div>
+
+    <!-- Main Invoice & SO Dispatch Register -->
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <h2>Dispatch Status Tracker (By Invoice No &amp; SO No)</h2>
+          <div class="sub">Track Dispatched vs. Not Dispatched orders, assign pending reasons, and record vehicle/LR details</div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="dpSearch" placeholder="Search Invoice, SO, Customer, Vehicle…" oninput="renderDispatch()" style="width:230px;" />
+          <select class="ctrl" id="dpStatusFilter" onchange="renderDispatch()">
+            <option value="ALL">All Statuses</option>
+            <option value="PENDING_ANY">All Not Dispatched / Pending</option>
+            <option value="Dispatched">Dispatched</option>
+            <option value="Not Dispatched">Not Dispatched</option>
+            <option value="SO Created — Pending Dispatch">SO Created — Pending Dispatch</option>
+            <option value="Partial Dispatch">Partial Dispatch</option>
+            <option value="In Transit">In Transit</option>
+          </select>
+          <select class="ctrl" id="dpReasonFilter" onchange="renderDispatch()">
+            <option value="ALL">All Reasons</option>
+            <option value="MISSING">⚠ Missing Reason (Pending)</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="dpShowAllOpenSO" checked onchange="renderDispatch()" />
+            Include open SOs from all dates
+          </label>
+        </div>
+      </div>
+
+      <div style="padding:9px 16px;border-bottom:1px solid var(--border);background:#F8FAFC;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button class="btn btn-light btn-sm" onclick="dpMarkFiltered('Dispatched')">Mark Filtered Dispatched</button>
+          <button class="btn btn-light btn-sm" onclick="dpResetFilters()">Clear Filters</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button class="btn btn-teal btn-sm" onclick="dpExportCSV()">⬇ Dispatch CSV</button>
+          <button class="btn btn-navy btn-sm" onclick="dpExportJSON()">⬇ Dispatch JSON</button>
+          <button class="btn btn-light btn-sm" onclick="dpTriggerImportJSON()">⬆ Import JSON</button>
+          <button class="btn btn-danger btn-sm" onclick="dpResetLocal()">Reset Overrides</button>
+          <input type="file" id="dpImportJsonInput" accept=".json,application/json" style="display:none;" onchange="dpImportJSON(event)" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice No / Date</th>
+              <th>SO No / Date</th>
+              <th>Customer &amp; City</th>
+              <th class="num">Qty (UOM)</th>
+              <th class="num">Grand Total</th>
+              <th>Transporter / EWB</th>
+              <th style="min-width:195px;">Dispatch Status</th>
+              <th style="min-width:210px;">Reason (If Not Dispatched / SO)</th>
+              <th style="min-width:160px;">Vehicle / LR / Time</th>
+              <th style="min-width:170px;">Remarks / ETA</th>
+              <th class="ctr">Action</th>
+            </tr>
+          </thead>
+          <tbody id="dpTableBody"></tbody>
+          <tfoot id="dpTableFoot"></tfoot>
+        </table>
+      </div>
+      <div style="padding:8px 16px;font-size:11px;color:var(--muted);background:#F8FAFC;border-top:1px solid var(--border);">
+        <strong>Team sync tip:</strong> Changes save instantly in this browser. To share updates across laptops/phones, click <strong>Export JSON</strong> and upload the file to your GitHub repo as <code>data/dispatch-status.json</code> (auto-loaded on page open) or send it for others to load via <strong>Import JSON</strong>.
+      </div>
+    </div>
+
+    <!-- Bottom 2-Column Grid: Add Pending SO + Share Preview -->
+    <div class="grid-2">
+      <!-- Add SO Created - Not Dispatched Yet -->
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <h2>+ Add SO Created (Not Dispatched / Not Invoiced Yet)</h2>
+            <div class="sub">Log sales orders that are missing from the evening invoice upload because dispatch or invoicing is pending</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <form id="dpAddSoForm" onsubmit="dpAddManualSO(event)">
+            <div class="dp-form-grid">
+              <div class="dp-form-field">
+                <label for="dpSoNo">SO No *</label>
+                <input type="text" id="dpSoNo" placeholder="FRUT/2627/SO/145" required />
+              </div>
+              <div class="dp-form-field">
+                <label for="dpSoDate">SO Date *</label>
+                <input type="text" id="dpSoDate" placeholder="YYYY-MM-DD" required />
+              </div>
+              <div class="dp-form-field">
+                <label for="dpInvNo">Invoice No (optional)</label>
+                <input type="text" id="dpInvNo" placeholder="Leave blank if pending" />
+              </div>
+              <div class="dp-form-field">
+                <label for="dpSalesExec">Sales Executive</label>
+                <input type="text" id="dpSalesExec" placeholder="Name" />
+              </div>
+
+              <div class="dp-form-field span-2">
+                <label for="dpCustomer">Customer Name *</label>
+                <input type="text" id="dpCustomer" placeholder="e.g., Vaikra Blends" required />
+              </div>
+              <div class="dp-form-field span-2">
+                <label for="dpCityState">City / State</label>
+                <input type="text" id="dpCityState" placeholder="e.g., Bengaluru, Karnataka" />
+              </div>
+
+              <div class="dp-form-field">
+                <label for="dpQty">Est. Qty</label>
+                <input type="number" id="dpQty" step="any" min="0" placeholder="e.g., 50" />
+              </div>
+              <div class="dp-form-field">
+                <label for="dpUom">UOM</label>
+                <select class="ctrl" id="dpUom">
+                  <option value="KGS">KGS</option>
+                  <option value="NOS">NOS</option>
+                  <option value="BOX">BOX</option>
+                  <option value="PCS">PCS</option>
+                </select>
+              </div>
+              <div class="dp-form-field span-2">
+                <label for="dpValue">Est. Grand Total (₹)</label>
+                <input type="number" id="dpValue" step="0.01" min="0" placeholder="e.g., 12500" />
+              </div>
+
+              <div class="dp-form-field span-2">
+                <label for="dpSoReason">Pending Reason *</label>
+                <select class="ctrl" id="dpSoReason" required></select>
+              </div>
+              <div class="dp-form-field span-2">
+                <label for="dpSoRemarks">ETA / Remarks</label>
+                <input type="text" id="dpSoRemarks" placeholder="e.g., Reefer slot tomorrow 8 AM" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+              <button type="reset" class="btn btn-light btn-sm">Clear</button>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Pending SO</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Ready-to-Post WhatsApp & Email Management Update -->
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <h2>Management Update — WhatsApp &amp; Email</h2>
+            <div class="sub">Auto-updates whenever you change a status, reason, vehicle, or remark</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="dp-share-bar">
+            <select class="ctrl" id="dpMsgFormat" onchange="dpUpdateSharePreview()">
+              <option value="compact">Format: Compact Management Summary</option>
+              <option value="detailed">Format: Detailed Line-by-Line (All Orders)</option>
+              <option value="exceptions">Format: Exceptions Only (Pending / SO Created)</option>
+            </select>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
+              <input type="checkbox" id="dpIncludeEmoji" checked onchange="dpUpdateSharePreview()" />
+              WhatsApp icons
+            </label>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label for="dpMailSubject" style="display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:3px;">Email Subject</label>
+            <input type="text" id="dpMailSubject" style="width:100%;" />
+          </div>
+
+          <textarea id="dpPreviewText" class="dp-preview-area" readonly></textarea>
+
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-wa btn-sm" onclick="dpCopyWhatsApp()">Copy for WhatsApp</button>
+            <button class="btn btn-wa btn-sm" onclick="dpOpenWhatsApp()">Open WhatsApp</button>
+            <button class="btn btn-navy btn-sm" onclick="dpCopyEmailText()">Copy Email (Text)</button>
+            <button class="btn btn-teal btn-sm" onclick="dpCopyEmailHtml()">Copy Email (HTML Table)</button>
+            <button class="btn btn-light btn-sm" onclick="dpOpenEmail()">Open Email Draft</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1941,6 +2250,923 @@ function resetToBaseline() {
 }
 
 init();
+</script>
+  <script>
+/* =====================================================================
+   FRUT DISPATCH TRACKER MODULE (Self-contained, zero core edits needed)
+   ===================================================================== */
+const STORAGE_KEY_DISPATCH = 'frut_eod_dispatch_v1';
+const STORAGE_KEY_PENDING_SO = 'frut_eod_pending_so_v1';
+
+const DP_STATUSES = [
+  'Dispatched',
+  'Not Dispatched',
+  'SO Created — Pending Dispatch',
+  'Partial Dispatch',
+  'In Transit'
+];
+
+const DP_PENDING_SET = new Set([
+  'Not Dispatched',
+  'SO Created — Pending Dispatch',
+  'Partial Dispatch'
+]);
+
+const DP_REASONS = [
+  'Stock Out / Short Stock',
+  'Vehicle / Transporter Not Available',
+  'Cold-Chain / Reefer Truck Delay',
+  'Payment / Credit Hold',
+  'PO / Rate / Billing Approval Pending',
+  'E-Way Bill / Documentation Pending',
+  'Customer Requested Hold / Next-Day Slot',
+  'Quality / Temperature Check Hold',
+  'Packing / Dispatch Cut-off Missed',
+  'Partial Ready — Awaiting Balance Qty',
+  'Other (See Remarks)'
+];
+
+let dpStore = {};
+let dpManualSOs = [];
+
+try { dpStore = JSON.parse(localStorage.getItem(STORAGE_KEY_DISPATCH) || '{}') || {}; } catch { dpStore = {}; }
+try { dpManualSOs = JSON.parse(localStorage.getItem(STORAGE_KEY_PENDING_SO) || '[]') || []; } catch { dpManualSOs = []; }
+
+function dpSaveLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY_DISPATCH, JSON.stringify(dpStore));
+    localStorage.setItem(STORAGE_KEY_PENDING_SO, JSON.stringify(dpManualSOs));
+  } catch (e) {
+    dpToast('Could not save to browser storage: ' + e.message, 'err');
+  }
+}
+
+function dpToast(msg, type = 'ok') {
+  if (typeof toast === 'function') toast(msg, type);
+  else alert(msg);
+}
+
+function dpEsc(s) {
+  if (typeof esc === 'function') return esc(s);
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function dpFmtINR(v) {
+  if (typeof fmtINR === 'function') return fmtINR(v);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(v) || 0);
+}
+
+function dpFmtINR0(v) {
+  if (typeof fmtINR0 === 'function') return fmtINR0(v);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(v) || 0);
+}
+
+function dpFmtUomMap(map) {
+  const keys = Object.keys(map || {}).filter(k => (Number(map[k]) || 0) > 0).sort();
+  if (!keys.length) return '—';
+  return keys.map(k => {
+    const val = Math.round((Number(map[k]) || 0) * 100) / 100;
+    const label = (k === 'KGS' || k === 'KG') ? 'kg' : (k === 'NOS' || k === 'NO') ? 'nos' : k.toLowerCase();
+    return `${val} ${label}`;
+  }).join(' + ');
+}
+
+function dpMergeUom(target, add) {
+  Object.keys(add || {}).forEach(k => {
+    if (!k) return;
+    target[k] = (Number(target[k]) || 0) + (Number(add[k]) || 0);
+  });
+}
+
+function dpStatusClass(st) {
+  if (st === 'Dispatched') return 'status-dispatched';
+  if (st === 'Not Dispatched') return 'status-not-dispatched';
+  if (st === 'SO Created — Pending Dispatch') return 'status-so-pending';
+  if (st === 'Partial Dispatch') return 'status-partial';
+  return 'status-transit';
+}
+
+function dpRowClass(st) {
+  if (st === 'Dispatched') return 'dp-row-dispatched';
+  if (st === 'Not Dispatched') return 'dp-row-not-dispatched';
+  if (st === 'SO Created — Pending Dispatch') return 'dp-row-so-pending';
+  if (st === 'Partial Dispatch') return 'dp-row-partial';
+  return 'dp-row-transit';
+}
+
+function dpPopulateReasonSelects() {
+  const formSel = document.getElementById('dpSoReason');
+  if (formSel && formSel.options.length === 0) {
+    formSel.innerHTML = `<option value="">-- Select Reason --</option>` +
+      DP_REASONS.map(r => `<option value="${dpEsc(r)}">${dpEsc(r)}</option>`).join('');
+  }
+  const filtSel = document.getElementById('dpReasonFilter');
+  if (filtSel && filtSel.options.length <= 2) {
+    DP_REASONS.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r;
+      opt.textContent = r;
+      filtSel.appendChild(opt);
+    });
+  }
+}
+
+function dpBuildRecords() {
+  const rows = (typeof getFilteredRows === 'function' ? getFilteredRows() : []) || [];
+  const fullRows = (typeof allRows !== 'undefined' && Array.isArray(allRows)) ? allRows : rows;
+  const activeDate = (typeof getActiveDateKey === 'function') ? getActiveDateKey() : 'ALL';
+  const showAllOpen = document.getElementById('dpShowAllOpenSO')?.checked !== false;
+
+  const existingSoSet = new Set();
+  fullRows.forEach(r => {
+    const so = String(r.soNo || '').trim().toUpperCase();
+    if (so) existingSoSet.add(so);
+  });
+
+  // Group invoice rows strictly by Invoice No
+  const invMap = new Map();
+  rows.forEach(r => {
+    const invNo = String(r.invoiceNo || '').trim() || ('NO-INV/' + (String(r.soNo || '').trim() || r.slNo || 'UNKNOWN'));
+    if (!invMap.has(invNo)) {
+      invMap.set(invNo, {
+        key: invNo,
+        isManual: false,
+        invoiceNo: invNo,
+        invoiceDt: r.invoiceDt || '',
+        soNo: r.soNo || '',
+        soDate: r.soDate || '',
+        customer: r.customer || r.custGroup || '',
+        city: r.city || '',
+        state: r.state || '',
+        salesExec: r.salesExec || '',
+        transporter: String(r.transporter || '').trim(),
+        ewbNo: String(r.ewbNo || '').trim(),
+        grandTotal: 0,
+        basicValue: 0,
+        uomMap: {},
+        lineCount: 0,
+        matchedInData: false
+      });
+    }
+    const rec = invMap.get(invNo);
+    rec.grandTotal += Number(r.grandTotal) || 0;
+    rec.basicValue += Number(r.basicValue) || 0;
+    rec.lineCount += 1;
+    const uom = String(r.uom || '').trim().toUpperCase();
+    if (uom) rec.uomMap[uom] = (rec.uomMap[uom] || 0) + (Number(r.qty) || 0);
+    if (!rec.transporter && r.transporter) rec.transporter = String(r.transporter).trim();
+    if (!rec.ewbNo && r.ewbNo) rec.ewbNo = String(r.ewbNo).trim();
+    if (!rec.soNo && r.soNo) rec.soNo = r.soNo;
+    if (!rec.soDate && r.soDate) rec.soDate = r.soDate;
+  });
+
+  const combined = [];
+  invMap.forEach(rec => {
+    const saved = dpStore[rec.invoiceNo] || null;
+    const autoDefault = (rec.transporter || rec.ewbNo) ? 'Dispatched' : 'Not Dispatched';
+    rec.status = saved?.status || autoDefault;
+    rec.isAutoStatus = !saved?.status;
+    rec.reason = saved?.reason || '';
+    rec.vehicle = saved?.vehicle || '';
+    rec.remarks = saved?.remarks || '';
+    rec.updatedAt = saved?.updatedAt || '';
+    combined.push(rec);
+  });
+
+  // Append manual SO-created records
+  dpManualSOs.forEach(item => {
+    const isOpen = item.status !== 'Dispatched';
+    const dateMatch = activeDate === 'ALL' || item.soDate === activeDate || (showAllOpen && isOpen);
+    if (!dateMatch) return;
+
+    const uomMap = {};
+    const uomKey = String(item.uom || 'KGS').toUpperCase();
+    if ((Number(item.qty) || 0) > 0) uomMap[uomKey] = Number(item.qty) || 0;
+    const soUpper = String(item.soNo || '').trim().toUpperCase();
+
+    combined.push({
+      key: item.id,
+      id: item.id,
+      isManual: true,
+      invoiceNo: String(item.invoiceNo || '').trim() || 'PENDING',
+      invoiceDt: item.invoiceDt || '',
+      soNo: item.soNo || '',
+      soDate: item.soDate || '',
+      customer: item.customer || '',
+      city: item.cityState || '',
+      state: '',
+      salesExec: item.salesExec || '',
+      transporter: item.transporter || '',
+      ewbNo: '',
+      grandTotal: Number(item.value) || 0,
+      basicValue: Number(item.value) || 0,
+      uomMap,
+      lineCount: 1,
+      status: item.status || 'SO Created — Pending Dispatch',
+      isAutoStatus: false,
+      reason: item.reason || '',
+      vehicle: item.vehicle || '',
+      remarks: item.remarks || '',
+      updatedAt: item.updatedAt || '',
+      matchedInData: Boolean(soUpper && existingSoSet.has(soUpper))
+    });
+  });
+
+  // Sort: problem/pending items first, then Dispatched
+  const rank = {
+    'Not Dispatched': 1,
+    'SO Created — Pending Dispatch': 2,
+    'Partial Dispatch': 3,
+    'In Transit': 4,
+    'Dispatched': 5
+  };
+  combined.sort((a, b) => {
+    const ra = rank[a.status] || 9;
+    const rb = rank[b.status] || 9;
+    if (ra !== rb) return ra - rb;
+    return String(a.invoiceNo + a.soNo).localeCompare(String(b.invoiceNo + b.soNo));
+  });
+
+  return combined;
+}
+
+function dpGetFilteredRecords(allRecords) {
+  const q = String(document.getElementById('dpSearch')?.value || '').trim().toLowerCase();
+  const stF = document.getElementById('dpStatusFilter')?.value || 'ALL';
+  const rF = document.getElementById('dpReasonFilter')?.value || 'ALL';
+
+  return allRecords.filter(rec => {
+    if (stF === 'PENDING_ANY' && !DP_PENDING_SET.has(rec.status)) return false;
+    if (stF !== 'ALL' && stF !== 'PENDING_ANY' && rec.status !== stF) return false;
+    if (rF === 'MISSING') {
+      if (!DP_PENDING_SET.has(rec.status) || rec.reason) return false;
+    } else if (rF !== 'ALL' && rec.reason !== rF) {
+      return false;
+    }
+    if (q) {
+      const hay = [rec.invoiceNo, rec.soNo, rec.customer, rec.city, rec.state, rec.salesExec, rec.transporter, rec.ewbNo, rec.vehicle, rec.reason, rec.remarks].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function dpComputeSummary(records) {
+  const sum = {
+    total: records.length,
+    totalVal: 0,
+    dispatched: 0,
+    dispatchedVal: 0,
+    dispatchedUom: {},
+    pendingAll: 0,
+    pendingVal: 0,
+    pendingUom: {},
+    soOnly: 0,
+    soOnlyVal: 0,
+    transit: 0,
+    transitVal: 0,
+    missingReason: 0,
+    reasonCounts: {}
+  };
+
+  records.forEach(r => {
+    sum.totalVal += r.grandTotal;
+    if (r.status === 'Dispatched') {
+      sum.dispatched += 1;
+      sum.dispatchedVal += r.grandTotal;
+      dpMergeUom(sum.dispatchedUom, r.uomMap);
+    } else if (r.status === 'In Transit') {
+      sum.transit += 1;
+      sum.transitVal += r.grandTotal;
+      dpMergeUom(sum.dispatchedUom, r.uomMap);
+    } else {
+      sum.pendingAll += 1;
+      sum.pendingVal += r.grandTotal;
+      dpMergeUom(sum.pendingUom, r.uomMap);
+      if (r.status === 'SO Created — Pending Dispatch' || r.isManual) {
+        sum.soOnly += 1;
+        sum.soOnlyVal += r.grandTotal;
+      }
+      if (!r.reason) sum.missingReason += 1;
+      const rk = r.reason || 'Reason Not Entered';
+      sum.reasonCounts[rk] = (sum.reasonCounts[rk] || 0) + 1;
+    }
+  });
+  return sum;
+}
+
+function renderDispatch() {
+  const tbody = document.getElementById('dpTableBody');
+  if (!tbody) return;
+  dpPopulateReasonSelects();
+
+  const allRecords = dpBuildRecords();
+  const filtered = dpGetFilteredRecords(allRecords);
+  const sum = dpComputeSummary(allRecords);
+
+  // Update Nav Badge
+  const badge = document.getElementById('tabDispatchPendingCount');
+  if (badge) {
+    badge.textContent = sum.pendingAll;
+    badge.className = sum.pendingAll > 0 ? 'count-pill alert' : 'count-pill';
+    badge.style.background = sum.pendingAll > 0 ? '' : 'var(--pass-bg)';
+    badge.style.color = sum.pendingAll > 0 ? '' : 'var(--pass-fg)';
+  }
+
+  // Update KPI Cards
+  const dispPct = sum.total ? ((sum.dispatched / sum.total) * 100).toFixed(1) + '%' : '0%';
+  const kpiEl = document.getElementById('dpKpiGrid');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Total Tracked Orders</div>
+        <div class="kpi-val">${sum.total}</div>
+        <div class="kpi-sub">Total Value: ${dpFmtINR0(sum.totalVal)}${sum.transit ? ` • ${sum.transit} In Transit` : ''}</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-label">Dispatched Orders</div>
+        <div class="kpi-val">${sum.dispatched} <span style="font-size:14px;font-weight:700;">(${dispPct})</span></div>
+        <div class="kpi-sub">${dpFmtINR0(sum.dispatchedVal)} • ${dpFmtUomMap(sum.dispatchedUom)}</div>
+      </div>
+      <div class="kpi-card crimson">
+        <div class="kpi-label">Not Dispatched / Pending</div>
+        <div class="kpi-val">${sum.pendingAll}</div>
+        <div class="kpi-sub">${dpFmtINR0(sum.pendingVal)} held • ${sum.missingReason} missing reason</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">SO Created (Pending)</div>
+        <div class="kpi-val">${sum.soOnly}</div>
+        <div class="kpi-sub">${dpFmtINR0(sum.soOnlyVal)} awaiting dispatch/invoice</div>
+      </div>
+    `;
+  }
+
+  // Pending Reasons Breakdown Strip
+  const stripEl = document.getElementById('dpReasonStrip');
+  if (stripEl) {
+    const rKeys = Object.keys(sum.reasonCounts).sort((a, b) => sum.reasonCounts[b] - sum.reasonCounts[a]);
+    if (!rKeys.length) {
+      stripEl.innerHTML = `<span class="pill pill-pass">✓ All tracked orders are dispatched or in transit — zero pending exceptions</span>`;
+    } else {
+      stripEl.innerHTML = `<strong style="font-size:11.5px;color:var(--navy);">Pending Reasons:</strong> ` +
+        rKeys.map(k => {
+          const isMissing = k === 'Reason Not Entered';
+          return `<span class="pill ${isMissing ? 'pill-high' : 'pill-warn'}">${dpEsc(k)}: ${sum.reasonCounts[k]}</span>`;
+        }).join('');
+    }
+  }
+
+  // Render Table Body
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="11" class="ctr" style="padding:26px;color:var(--muted);">No orders match the current date/filter selection.</td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(r => {
+      const isPending = DP_PENDING_SET.has(r.status);
+      const missingReason = isPending && !r.reason;
+      const handlerFn = r.isManual ? 'dpUpdateManualSO' : 'dpUpdateInvoice';
+      const keyAttr = r.isManual ? `data-key="${dpEsc(r.id)}"` : `data-key="${dpEsc(r.invoiceNo)}"`;
+      const loc = [r.city, r.state].filter(Boolean).join(', ');
+      const statusOpts = DP_STATUSES.map(st =>
+        `<option value="${dpEsc(st)}" ${r.status === st ? 'selected' : ''}>${dpEsc(st)}</option>`
+      ).join('');
+      const reasonOpts = `<option value="">${isPending ? '⚠ Select reason…' : '— Optional —'}</option>` +
+        DP_REASONS.map(rs =>
+          `<option value="${dpEsc(rs)}" ${r.reason === rs ? 'selected' : ''}>${dpEsc(rs)}</option>`
+        ).join('');
+
+      return `
+        <tr class="${dpRowClass(r.status)}">
+          <td>
+            <div style="font-weight:700;color:var(--navy);">${dpEsc(r.invoiceNo)}</div>
+            <div class="dp-tiny-note">${r.isManual ? '<span class="badge b-warn">Manual SO Entry</span>' : dpEsc(r.invoiceDt || '')}</div>
+          </td>
+          <td>
+            <div style="font-weight:600;">${dpEsc(r.soNo || '—')}</div>
+            <div class="dp-tiny-note">${dpEsc(r.soDate || '')}</div>
+            ${r.matchedInData ? '<div class="dp-match-tag">Matched in Invoice Data</div>' : ''}
+          </td>
+          <td>
+            <div style="font-weight:600;">${dpEsc(r.customer || '—')}</div>
+            <div class="dp-tiny-note">${dpEsc(loc || r.salesExec || '')}</div>
+          </td>
+          <td class="num" style="white-space:nowrap;">${dpEsc(dpFmtUomMap(r.uomMap))}</td>
+          <td class="num" style="font-weight:700;white-space:nowrap;">${dpFmtINR(r.grandTotal)}</td>
+          <td>
+            <div>${dpEsc(r.transporter || '—')}</div>
+            ${r.ewbNo ? `<div class="dp-tiny-note">EWB: ${dpEsc(r.ewbNo)}</div>` : ''}
+          </td>
+          <td>
+            <select class="dp-inline-select ${dpStatusClass(r.status)}" ${keyAttr} onchange="${handlerFn}(this.dataset.key, 'status', this.value)">
+              ${statusOpts}
+            </select>
+            ${r.isAutoStatus ? `<div class="dp-tiny-note">Auto (${(r.transporter || r.ewbNo) ? 'Transporter/EWB found' : 'No transporter'})</div>` : ''}
+          </td>
+          <td>
+            <select class="dp-inline-select ${missingReason ? 'dp-reason-missing' : ''}" ${keyAttr} onchange="${handlerFn}(this.dataset.key, 'reason', this.value)">
+              ${reasonOpts}
+            </select>
+          </td>
+          <td>
+            <input type="text" class="dp-inline-input" ${keyAttr} value="${dpEsc(r.vehicle)}" placeholder="KA01AB1234 / 5:30 PM" onchange="${handlerFn}(this.dataset.key, 'vehicle', this.value)" />
+          </td>
+          <td>
+            <input type="text" class="dp-inline-input" ${keyAttr} value="${dpEsc(r.remarks)}" placeholder="ETA / hold note…" onchange="${handlerFn}(this.dataset.key, 'remarks', this.value)" />
+          </td>
+          <td class="ctr">
+            ${r.isManual
+              ? `<button class="btn btn-danger btn-sm" data-key="${dpEsc(r.id)}" onclick="dpDeleteManualSO(this.dataset.key)" title="Remove manual SO entry">Delete</button>`
+              : `<span class="dp-tiny-note">${r.updatedAt ? dpEsc(r.updatedAt.slice(11, 16)) : '—'}</span>`
+            }
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Table Footer Totals
+  const tfoot = document.getElementById('dpTableFoot');
+  if (tfoot) {
+    const fTotal = filtered.reduce((a, r) => a + r.grandTotal, 0);
+    const fUom = {};
+    filtered.forEach(r => dpMergeUom(fUom, r.uomMap));
+    const fDisp = filtered.filter(r => r.status === 'Dispatched').length;
+    const fPend = filtered.filter(r => DP_PENDING_SET.has(r.status)).length;
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="3">Filtered Total: ${filtered.length} order(s)</td>
+        <td class="num">${dpEsc(dpFmtUomMap(fUom))}</td>
+        <td class="num">${dpFmtINR(fTotal)}</td>
+        <td colspan="6">Dispatched: ${fDisp} &nbsp;•&nbsp; Pending / Not Dispatched: ${fPend}</td>
+      </tr>
+    `;
+  }
+
+  dpUpdateSharePreview(allRecords);
+}
+
+function dpUpdateInvoice(invNo, field, val) {
+  const existing = dpStore[invNo] || {};
+  // Capture current default status before changing another field
+  if (!existing.status && field !== 'status') {
+    const match = dpBuildRecords().find(x => !x.isManual && x.invoiceNo === invNo);
+    existing.status = match ? match.status : 'Not Dispatched';
+  }
+  existing[field] = val;
+  if (field === 'status' && val === 'Dispatched') {
+    // Keep remarks/vehicle, clear pending reason automatically
+    existing.reason = '';
+  }
+  existing.updatedAt = new Date().toISOString();
+  dpStore[invNo] = existing;
+  dpSaveLocal();
+  renderDispatch();
+}
+
+function dpUpdateManualSO(id, field, val) {
+  const item = dpManualSOs.find(x => x.id === id);
+  if (!item) return;
+  item[field] = val;
+  if (field === 'status' && val === 'Dispatched') item.reason = '';
+  item.updatedAt = new Date().toISOString();
+  dpSaveLocal();
+  renderDispatch();
+}
+
+function dpAddManualSO(event) {
+  event.preventDefault();
+  const soNo = document.getElementById('dpSoNo').value.trim();
+  const soDate = document.getElementById('dpSoDate').value.trim() || (typeof todayISO === 'function' ? todayISO() : '');
+  const invoiceNo = document.getElementById('dpInvNo').value.trim();
+  const customer = document.getElementById('dpCustomer').value.trim();
+  const cityState = document.getElementById('dpCityState').value.trim();
+  const salesExec = document.getElementById('dpSalesExec').value.trim();
+  const qty = Number(document.getElementById('dpQty').value) || 0;
+  const uom = document.getElementById('dpUom').value || 'KGS';
+  const value = Number(document.getElementById('dpValue').value) || 0;
+  const reason = document.getElementById('dpSoReason').value;
+  const remarks = document.getElementById('dpSoRemarks').value.trim();
+
+  if (!soNo || !customer || !reason) {
+    dpToast('Please fill SO No, Customer, and Pending Reason.', 'err');
+    return;
+  }
+
+  dpManualSOs.unshift({
+    id: 'SO-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    soNo,
+    soDate,
+    invoiceNo,
+    customer,
+    cityState,
+    salesExec,
+    qty,
+    uom,
+    value,
+    status: 'SO Created — Pending Dispatch',
+    reason,
+    vehicle: '',
+    remarks,
+    updatedAt: new Date().toISOString()
+  });
+
+  dpSaveLocal();
+  document.getElementById('dpAddSoForm').reset();
+  document.getElementById('dpSoDate').value = soDate;
+  dpToast(`Added pending SO ${soNo}`);
+  renderDispatch();
+}
+
+function dpDeleteManualSO(id) {
+  if (!confirm('Remove this manual SO entry from the Dispatch Tracker?')) return;
+  dpManualSOs = dpManualSOs.filter(x => x.id !== id);
+  dpSaveLocal();
+  renderDispatch();
+  dpToast('Manual SO entry removed.');
+}
+
+function dpMarkFiltered(newStatus) {
+  const filtered = dpGetFilteredRecords(dpBuildRecords());
+  if (!filtered.length) return;
+  if (!confirm(`Mark ${filtered.length} currently visible order(s) as "${newStatus}"?`)) return;
+  const now = new Date().toISOString();
+  filtered.forEach(r => {
+    if (r.isManual) {
+      const item = dpManualSOs.find(x => x.id === r.id);
+      if (item) {
+        item.status = newStatus;
+        if (newStatus === 'Dispatched') item.reason = '';
+        item.updatedAt = now;
+      }
+    } else {
+      const prev = dpStore[r.invoiceNo] || {};
+      dpStore[r.invoiceNo] = {
+        ...prev,
+        status: newStatus,
+        reason: newStatus === 'Dispatched' ? '' : (prev.reason || ''),
+        updatedAt: now
+      };
+    }
+  });
+  dpSaveLocal();
+  renderDispatch();
+  dpToast(`Updated ${filtered.length} order(s) to ${newStatus}.`);
+}
+
+function dpResetFilters() {
+  document.getElementById('dpSearch').value = '';
+  document.getElementById('dpStatusFilter').value = 'ALL';
+  document.getElementById('dpReasonFilter').value = 'ALL';
+  renderDispatch();
+}
+
+/* ===== WhatsApp & Email Report Builders ===== */
+function dpGetActiveDateLabel() {
+  const activeDate = (typeof getActiveDateKey === 'function') ? getActiveDateKey() : 'ALL';
+  if (activeDate === 'ALL') return 'All Dates';
+  return (typeof fmtDateNice === 'function') ? fmtDateNice(activeDate) : activeDate;
+}
+
+function dpUpdateSharePreview(recordsArg) {
+  const previewEl = document.getElementById('dpPreviewText');
+  const subjectEl = document.getElementById('dpMailSubject');
+  if (!previewEl) return;
+
+  const records = recordsArg || dpBuildRecords();
+  const sum = dpComputeSummary(records);
+  const fmt = document.getElementById('dpMsgFormat')?.value || 'compact';
+  const useEmoji = document.getElementById('dpIncludeEmoji')?.checked !== false;
+  const dtLabel = dpGetActiveDateLabel();
+  const b = s => useEmoji ? `*${s}*` : s;
+
+  const okIcon = useEmoji ? '✅ ' : '[OK] ';
+  const noIcon = useEmoji ? '🚫 ' : '[PENDING] ';
+  const soIcon = useEmoji ? '⏳ ' : '[SO ONLY] ';
+  const trIcon = useEmoji ? '🚚 ' : '[TRANSIT] ';
+  const rsnIcon = useEmoji ? '📌 ' : '';
+
+  if (subjectEl) {
+    subjectEl.value = `FRUT Dispatch Status — ${dtLabel} | ${sum.dispatched}/${sum.total} Dispatched (${sum.pendingAll} Pending)`;
+  }
+
+  const lines = [];
+  lines.push(b(`FRUT — EOD DISPATCH STATUS (${dtLabel})`));
+  lines.push(`Total Tracked: ${sum.total} orders | ${dpFmtINR0(sum.totalVal)}`);
+  lines.push(`${okIcon}Dispatched: ${sum.dispatched} | ${dpFmtINR0(sum.dispatchedVal)} (${dpFmtUomMap(sum.dispatchedUom)})`);
+  if (sum.transit > 0) {
+    lines.push(`${trIcon}In Transit: ${sum.transit} | ${dpFmtINR0(sum.transitVal)}`);
+  }
+  lines.push(`${noIcon}Not Dispatched / Pending: ${sum.pendingAll} | ${dpFmtINR0(sum.pendingVal)} (${dpFmtUomMap(sum.pendingUom)})`);
+
+  // Pending Reasons Summary
+  const rKeys = Object.keys(sum.reasonCounts).sort((a, b2) => sum.reasonCounts[b2] - sum.reasonCounts[a]);
+  if (rKeys.length) {
+    lines.push('');
+    lines.push(b('PENDING REASONS SUMMARY'));
+    rKeys.forEach(k => lines.push(`• ${k}: ${sum.reasonCounts[k]}`));
+  }
+
+  const pendingList = records.filter(r => DP_PENDING_SET.has(r.status));
+  const transitList = records.filter(r => r.status === 'In Transit');
+  const dispList = records.filter(r => r.status === 'Dispatched');
+
+  if (pendingList.length) {
+    lines.push('');
+    lines.push(b('NOT DISPATCHED / SO CREATED (PENDING)'));
+    pendingList.forEach((r, i) => {
+      const icon = r.status === 'SO Created — Pending Dispatch' ? soIcon : noIcon;
+      const docRef = (r.invoiceNo && r.invoiceNo !== 'PENDING')
+        ? `${r.invoiceNo}${r.soNo ? ` (SO: ${r.soNo})` : ''}`
+        : `SO: ${r.soNo || 'N/A'} [Invoice Pending]`;
+      const reasonTxt = r.reason || 'Reason Not Entered!';
+      const extras = [r.vehicle, r.remarks].filter(Boolean).join(' | ');
+      lines.push(`${i + 1}. ${icon}${docRef} — ${r.customer} | ${dpFmtINR0(r.grandTotal)}`);
+      lines.push(`   ${rsnIcon}Reason: ${reasonTxt}${extras ? ` | Note: ${extras}` : ''}`);
+    });
+  } else {
+    lines.push('');
+    lines.push(`${okIcon}No pending or held-up orders.`);
+  }
+
+  if (fmt === 'compact' && dispList.length) {
+    lines.push('');
+    lines.push(b(`DISPATCHED INVOICES (${dispList.length})`));
+    lines.push(dispList.map(r => r.invoiceNo).join(', '));
+  }
+
+  if (fmt === 'detailed') {
+    if (transitList.length) {
+      lines.push('');
+      lines.push(b(`IN TRANSIT (${transitList.length})`));
+      transitList.forEach((r, i) => {
+        const ref = [r.transporter, r.vehicle, r.ewbNo ? `EWB:${r.ewbNo}` : ''].filter(Boolean).join(' • ');
+        lines.push(`${i + 1}. ${trIcon}${r.invoiceNo} — ${r.customer} | ${dpFmtINR0(r.grandTotal)}${ref ? ` | ${ref}` : ''}`);
+      });
+    }
+    if (dispList.length) {
+      lines.push('');
+      lines.push(b(`DISPATCHED (${dispList.length})`));
+      dispList.forEach((r, i) => {
+        const ref = [r.transporter, r.vehicle, r.ewbNo ? `EWB:${r.ewbNo}` : ''].filter(Boolean).join(' • ');
+        lines.push(`${i + 1}. ${okIcon}${r.invoiceNo} — ${r.customer} | ${dpFmtINR0(r.grandTotal)} (${dpFmtUomMap(r.uomMap)})${ref ? ` | ${ref}` : ''}`);
+      });
+    }
+  }
+
+  if (sum.missingReason > 0) {
+    lines.push('');
+    lines.push(`⚠ Action: ${sum.missingReason} pending order(s) still need a dispatch reason.`);
+  }
+
+  previewEl.value = lines.join('\n');
+}
+
+async function dpCopyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    dpToast(okMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    dpToast(okMsg);
+  }
+}
+
+function dpCopyWhatsApp() {
+  const txt = document.getElementById('dpPreviewText')?.value || '';
+  dpCopyText(txt, 'Copied WhatsApp dispatch update!');
+}
+
+function dpOpenWhatsApp() {
+  const txt = document.getElementById('dpPreviewText')?.value || '';
+  if (txt.length > 3500) {
+    dpCopyText(txt, 'Report is long — copied to clipboard! Paste into WhatsApp.');
+    window.open('https://web.whatsapp.com/', '_blank', 'noopener,noreferrer');
+    return;
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
+}
+
+function dpCopyEmailText() {
+  const txt = (document.getElementById('dpPreviewText')?.value || '').replace(/\*/g, '');
+  dpCopyText(txt, 'Copied plain-text Email report!');
+}
+
+async function dpCopyEmailHtml() {
+  const records = dpBuildRecords();
+  const sum = dpComputeSummary(records);
+  const dtLabel = dpGetActiveDateLabel();
+  const plain = (document.getElementById('dpPreviewText')?.value || '').replace(/\*/g, '');
+
+  const rowsHtml = records.map(r => {
+    const stBg = r.status === 'Dispatched' ? '#E6F4EA' : r.status === 'Not Dispatched' ? '#FEE2E2' : r.status === 'SO Created — Pending Dispatch' ? '#FEF3C7' : '#DBEAFE';
+    const stFg = r.status === 'Dispatched' ? '#1E6B3A' : r.status === 'Not Dispatched' ? '#991B1B' : r.status === 'SO Created — Pending Dispatch' ? '#92400E' : '#1E40AF';
+    const notes = [r.transporter, r.vehicle, r.remarks].filter(Boolean).join(' | ');
+    return `
+      <tr>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;font-weight:600;">${dpEsc(r.invoiceNo)}</td>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;">${dpEsc(r.soNo || '—')}</td>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;">${dpEsc(r.customer)}</td>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${dpEsc(dpFmtUomMap(r.uomMap))}</td>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${dpFmtINR(r.grandTotal)}</td>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;background:${stBg};color:${stFg};font-weight:700;">${dpEsc(r.status)}</td>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;">${dpEsc(r.reason || (DP_PENDING_SET.has(r.status) ? 'Reason Pending' : '—'))}</td>
+        <td style="border:1px solid #CBD5E1;padding:6px 8px;">${dpEsc(notes || '—')}</td>
+      </tr>`;
+  }).join('');
+
+  const html = `
+    <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#1E293B;">
+      <h3 style="margin:0 0 6px;color:#1B365D;">FRUT — EOD Dispatch Status (${dpEsc(dtLabel)})</h3>
+      <p style="margin:0 0 12px;">
+        <strong>Total:</strong> ${sum.total} (${dpFmtINR0(sum.totalVal)}) &nbsp;|&nbsp;
+        <strong style="color:#1E6B3A;">Dispatched:</strong> ${sum.dispatched} (${dpFmtINR0(sum.dispatchedVal)}) &nbsp;|&nbsp;
+        <strong style="color:#991B1B;">Not Dispatched / Pending:</strong> ${sum.pendingAll} (${dpFmtINR0(sum.pendingVal)})
+      </p>
+      <table style="border-collapse:collapse;width:100%;font-size:12px;">
+        <thead>
+          <tr style="background:#1B365D;color:#FFFFFF;">
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:left;">Invoice No</th>
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:left;">SO No</th>
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:left;">Customer</th>
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:right;">Qty (UOM)</th>
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:right;">Grand Total</th>
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:left;">Status</th>
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:left;">Pending Reason</th>
+            <th style="border:1px solid #1B365D;padding:7px 8px;text-align:left;">Transporter / Vehicle / Remarks</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>`;
+
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([plain], { type: 'text/plain' })
+        })
+      ]);
+      dpToast('Copied styled HTML table! Paste directly into Gmail or Outlook.');
+      return;
+    }
+  } catch {
+    // Fallback below
+  }
+  await dpCopyText(plain, 'HTML copy not supported here — copied plain-text Email instead.');
+}
+
+function dpOpenEmail() {
+  const subj = document.getElementById('dpMailSubject')?.value || 'FRUT Dispatch Status';
+  const body = (document.getElementById('dpPreviewText')?.value || '').replace(/\*/g, '');
+  if (encodeURIComponent(body).length > 1800) {
+    dpCopyText(body, 'Full report copied to clipboard — press Ctrl+V in your email body!');
+    window.location.href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent('Full dispatch report copied to clipboard — please paste here (Ctrl+V / Cmd+V).')}`;
+    return;
+  }
+  window.location.href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+/* ===== CSV / JSON Export & Team Sync ===== */
+function dpExportCSV() {
+  const records = dpBuildRecords();
+  const cell = v => (typeof csvCell === 'function') ? csvCell(v) : `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const headers = ['Source', 'Invoice No', 'Invoice Date', 'SO No', 'SO Date', 'Customer', 'City', 'State', 'Sales Executive', 'Qty (UOM)', 'Grand Total (INR)', 'Dispatch Status', 'Pending Reason', 'Transporter', 'EWB No', 'Vehicle / LR / Time', 'Remarks / ETA', 'Updated At'];
+  const lines = [headers.map(cell).join(',')];
+  records.forEach(r => {
+    lines.push([
+      r.isManual ? 'Manual SO' : 'Invoice Data',
+      r.invoiceNo,
+      r.invoiceDt,
+      r.soNo,
+      r.soDate,
+      r.customer,
+      r.city,
+      r.state,
+      r.salesExec,
+      dpFmtUomMap(r.uomMap),
+      r.grandTotal.toFixed(2),
+      r.status,
+      r.reason,
+      r.transporter,
+      r.ewbNo,
+      r.vehicle,
+      r.remarks,
+      r.updatedAt
+    ].map(cell).join(','));
+  });
+  const dtSlug = (typeof getActiveDateKey === 'function') ? getActiveDateKey() : 'all';
+  if (typeof downloadText === 'function') {
+    downloadText(lines.join('\n'), `FRUT_Dispatch_Status_${dtSlug}.csv`, 'text/csv');
+  }
+  dpToast(`Exported ${records.length} dispatch row(s) to CSV.`);
+}
+
+function dpExportJSON() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    invoiceStatuses: dpStore,
+    pendingSOs: dpManualSOs
+  };
+  if (typeof downloadText === 'function') {
+    downloadText(JSON.stringify(payload, null, 2), 'dispatch-status.json', 'application/json');
+  }
+  dpToast('Downloaded dispatch-status.json (upload to data/ folder for team sync).');
+}
+
+function dpTriggerImportJSON() {
+  document.getElementById('dpImportJsonInput')?.click();
+}
+
+function dpImportJSON(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || '{}'));
+      if (data.invoiceStatuses && typeof data.invoiceStatuses === 'object') {
+        dpStore = { ...dpStore, ...data.invoiceStatuses };
+      }
+      if (Array.isArray(data.pendingSOs)) {
+        const seen = new Set(dpManualSOs.map(x => x.id));
+        data.pendingSOs.forEach(item => {
+          if (item && item.id && !seen.has(item.id)) dpManualSOs.push(item);
+        });
+      }
+      dpSaveLocal();
+      renderDispatch();
+      dpToast('Imported dispatch-status.json successfully!');
+    } catch (e) {
+      dpToast('Invalid JSON file: ' + e.message, 'err');
+    } finally {
+      event.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function dpResetLocal() {
+  if (!confirm('Clear all saved dispatch overrides and manual pending SO entries in this browser?')) return;
+  dpStore = {};
+  dpManualSOs = [];
+  localStorage.removeItem(STORAGE_KEY_DISPATCH);
+  localStorage.removeItem(STORAGE_KEY_PENDING_SO);
+  renderDispatch();
+  dpToast('Cleared local dispatch tracker overrides.');
+}
+
+async function dpLoadFromRepoIfPresent() {
+  try {
+    const res = await fetch('./data/dispatch-status.json?ts=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    // Merge only keys not already modified locally so recent local edits win
+    if (data.invoiceStatuses && typeof data.invoiceStatuses === 'object') {
+      Object.keys(data.invoiceStatuses).forEach(k => {
+        if (!dpStore[k]) dpStore[k] = data.invoiceStatuses[k];
+      });
+    }
+    if (Array.isArray(data.pendingSOs)) {
+      const seen = new Set(dpManualSOs.map(x => x.id));
+      data.pendingSOs.forEach(item => {
+        if (item && item.id && !seen.has(item.id)) dpManualSOs.push(item);
+      });
+    }
+  } catch {
+    // File not uploaded to repo yet — ignore silently
+  }
+}
+
+/* ===== Lifecycle Hooks (connects to existing FRUT portal automatically) ===== */
+(function initDispatchHooks() {
+  if (typeof window.renderAll === 'function') {
+    const _origRenderAll = window.renderAll;
+    window.renderAll = function () {
+      _origRenderAll.apply(this, arguments);
+      renderDispatch();
+    };
+  }
+  if (typeof window.switchTab === 'function') {
+    const _origSwitchTab = window.switchTab;
+    window.switchTab = function (name) {
+      _origSwitchTab.apply(this, arguments);
+      if (name === 'dispatch') renderDispatch();
+    };
+  }
+  const soDtEl = document.getElementById('dpSoDate');
+  if (soDtEl && !soDtEl.value) {
+    soDtEl.value = (typeof todayISO === 'function') ? todayISO() : new Date().toISOString().slice(0, 10);
+  }
+  dpLoadFromRepoIfPresent().finally(() => renderDispatch());
+})();
 </script>
 </body>
 </html>
