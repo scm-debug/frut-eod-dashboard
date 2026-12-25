@@ -1,712 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FRUT — EOD Sales & Audit Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <style>
-    :root {
-      --navy: #1B365D;
-      --navy-dark: #122440;
-      --slate: #3A5A78;
-      --teal: #2E6F65;
-      --amber: #B07D2B;
-      --crimson: #9B2C2C;
-      --bg: #F1F5F9;
-      --surface: #FFFFFF;
-      --surface-alt: #F8FAFC;
-      --border: #E2E8F0;
-      --border-md: #CBD5E1;
-      --text: #1E293B;
-      --muted: #64748B;
-      --pass-bg: #E6F4EA; --pass-fg: #1E6B3A;
-      --warn-bg: #FEF3C7; --warn-fg: #92400E;
-      --high-bg: #FEE2E2; --high-fg: #991B1B;
-      --info-bg: #E2E8F0; --info-fg: #334155;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --radius: 10px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13.5px;
-      line-height: 1.45;
-      min-height: 100vh;
-    }
-    /* Header */
-    .topbar {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--slate) 100%);
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 10px rgba(18, 36, 64, 0.22);
-    }
-    .topbar-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-badge {
-      width: 38px; height: 38px; border-radius: 9px;
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.25);
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 16px; letter-spacing: 0.5px;
-    }
-    .brand h1 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
-    .brand p { font-size: 11.5px; color: #CBD5E1; }
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .date-picker-wrap {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 8px;
-      padding: 4px 10px;
-    }
-    .date-picker-wrap label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0; }
-    .date-picker-wrap select {
-      background: #fff; color: var(--navy); border: none; border-radius: 5px;
-      padding: 4px 8px; font-weight: 700; font-size: 12px; cursor: pointer;
-    }
-    .btn {
-      border: none; border-radius: 8px; padding: 7px 13px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .btn-primary { background: #10B981; color: #fff; }
-    .btn-primary:hover { background: #059669; }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-navy:hover { background: var(--navy-dark); }
-    .btn-teal { background: var(--teal); color: #fff; }
-    .btn-teal:hover { background: #23574F; }
-    .btn-outline {
-      background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.28);
-    }
-    .btn-outline:hover { background: rgba(255,255,255,0.18); }
-    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border-md); }
-    .btn-light:hover { background: var(--surface-alt); }
-    .btn-danger { background: var(--high-bg); color: var(--high-fg); border: 1px solid #FECACA; }
-    .btn-danger:hover { background: #FECACA; }
-    .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 6px; }
-
-    /* Nav tabs */
-    .nav-wrap {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky; top: 62px; z-index: 30;
-    }
-    .nav-inner {
-      max-width: 1440px; margin: 0 auto; padding: 0 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      overflow-x: auto;
-    }
-    .tabs { display: flex; gap: 2px; }
-    .tab {
-      background: transparent; border: none; border-bottom: 3px solid transparent;
-      padding: 11px 14px; font-size: 12.5px; font-weight: 600; color: var(--muted);
-      cursor: pointer; white-space: nowrap; transition: all 0.15s;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .tab:hover { color: var(--navy); background: var(--surface-alt); }
-    .tab.active { color: var(--navy); border-bottom-color: var(--navy); }
-    .tab .count-pill {
-      font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 700;
-      background: var(--info-bg); color: var(--info-fg);
-    }
-    .tab .count-pill.alert { background: var(--high-bg); color: var(--high-fg); }
-    .status-strip { display: flex; gap: 8px; align-items: center; white-space: nowrap; padding: 6px 0; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    }
-    .pill-pass { background: var(--pass-bg); color: var(--pass-fg); }
-    .pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
-    .pill-high { background: var(--high-bg); color: var(--high-fg); }
-    .pill-info { background: var(--info-bg); color: var(--info-fg); }
-
-    /* Container */
-    .main { max-width: 1440px; margin: 0 auto; padding: 18px 20px 44px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* KPI grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3.5px solid var(--navy);
-      border-radius: var(--radius);
-      padding: 13px 15px;
-      box-shadow: var(--shadow);
-    }
-    .kpi-card.teal { border-top-color: var(--teal); }
-    .kpi-card.slate { border-top-color: var(--slate); }
-    .kpi-card.amber { border-top-color: var(--amber); }
-    .kpi-card.crimson { border-top-color: var(--crimson); }
-    .kpi-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); margin: 4px 0 2px; letter-spacing: -0.02em; }
-    .kpi-card.teal .kpi-val { color: var(--teal); }
-    .kpi-card.amber .kpi-val { color: var(--amber); }
-    .kpi-card.crimson .kpi-val { color: var(--crimson); }
-    .kpi-sub { font-size: 11px; color: var(--muted); }
-
-    /* Cards & charts */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-    .card-hdr {
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-alt);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .card-hdr h2 { font-size: 13px; font-weight: 700; color: var(--navy); letter-spacing: -0.005em; }
-    .card-hdr .sub { font-size: 11px; color: var(--muted); }
-    .card-body { padding: 14px 16px; }
-    .chart-box { position: relative; height: 245px; width: 100%; }
-
-    /* Tables */
-    .table-wrap { overflow-x: auto; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    thead th {
-      background: var(--navy);
-      color: #fff;
-      font-weight: 600;
-      font-size: 11px;
-      text-align: left;
-      padding: 8px 10px;
-      white-space: nowrap;
-      border-bottom: 2px solid var(--navy-dark);
-      position: sticky; top: 0;
-    }
-    thead th.num, tbody td.num, tfoot td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    thead th.ctr, tbody td.ctr, tfoot td.ctr { text-align: center; }
-    tbody td {
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-    tbody tr:nth-child(even) { background: #F8FAFC; }
-    tbody tr:hover { background: #EFF6FF; }
-    tfoot td {
-      background: #E8EEF5;
-      color: var(--navy);
-      font-weight: 700;
-      padding: 8px 10px;
-      border-top: 2px solid var(--navy);
-      white-space: nowrap;
-    }
-    .badge {
-      display: inline-block; padding: 2px 7px; border-radius: 5px;
-      font-size: 10.5px; font-weight: 700; white-space: nowrap;
-    }
-    .b-pass { background: var(--pass-bg); color: var(--pass-fg); }
-    .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
-    .b-high { background: var(--high-bg); color: var(--high-fg); }
-    .b-info { background: var(--info-bg); color: var(--info-fg); }
-    .b-blue { background: #DBEAFE; color: #1E40AF; }
-
-    /* Inputs & Upload Zone */
-    .filter-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    }
-    input[type="text"], input[type="url"], input[type="password"], input[type="number"], select.ctrl, textarea {
-      border: 1px solid var(--border-md);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-family: inherit;
-      color: var(--text);
-      background: #fff;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid #93C5FD;
-      border-color: #3B82F6;
-    }
-    .dropzone {
-      border: 2px dashed #94A3B8;
-      border-radius: 12px;
-      padding: 30px 20px;
-      text-align: center;
-      background: #F8FAFC;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--teal);
-      background: #ECFDF5;
-    }
-    .dropzone .icon { font-size: 32px; margin-bottom: 8px; }
-    .dropzone h3 { font-size: 14.5px; color: var(--navy); margin-bottom: 4px; }
-    .dropzone p { font-size: 12px; color: var(--muted); }
-    .toast {
-      position: fixed; bottom: 22px; right: 22px; z-index: 90;
-      background: var(--navy-dark); color: #fff;
-      padding: 11px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 500;
-      box-shadow: 0 8px 24px rgba(15,23,42,0.28);
-      display: none; max-width: 380px;
-    }
-    .toast.show { display: block; animation: fadeUp 0.2s ease; }
-    .toast.ok { background: var(--pass-fg); }
-    .toast.err { background: var(--crimson); }
-    @keyframes fadeUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-    .step-list { list-style: none; display: grid; gap: 10px; }
-    .step-item {
-      display: flex; gap: 12px; align-items: flex-start;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt);
-    }
-    .step-num {
-      width: 24px; height: 24px; border-radius: 999px; background: var(--navy); color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
-    }
-    code {
-      background: #E2E8F0; padding: 1px 5px; border-radius: 4px; font-size: 11.5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #0F172A;
-    }
-    pre.code-block {
-      background: #0F172A; color: #E2E8F0; padding: 12px 14px; border-radius: 8px;
-      overflow-x: auto; font-size: 11.5px; line-height: 1.5; margin-top: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .source-banner {
-      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A;
-      padding: 9px 14px; border-radius: 8px; font-size: 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 14px;
-    }
-    .preview-box {
-      margin-top: 12px; padding: 12px 14px; border-radius: 8px;
-      background: #F0FDF4; border: 1px solid #BBF7D0; display: none;
-    }
-    .preview-box.show { display: block; }
-    .footer-note {
-      text-align: center; font-size: 11px; color: var(--muted); padding: 14px 20px 24px;
-    }
-    @media (max-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .nav-wrap { top: 104px; }
-    }
-    @media (max-width: 600px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-      .topbar-inner { padding: 10px 12px; }
-      .main { padding: 12px; }
-    }
-  </style>
-</head>
-<body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="brand-badge">FR</div>
-      <div>
-        <h1>FRUT — Auto EOD Sales &amp; Audit Portal</h1>
-        <p id="headerSubtitle">GitHub Pages Static Web App • Daily Evening Upload Ready • INR (₹)</p>
-      </div>
-    </div>
-    <div class="topbar-actions">
-      <div class="date-picker-wrap">
-        <label for="dateSelect">Date</label>
-        <select id="dateSelect" aria-label="Select Report Date"></select>
-      </div>
-      <button class="btn btn-primary" onclick="switchTab('upload')">+ Upload Evening Dump</button>
-      <button class="btn btn-outline" onclick="exportAllJSON()" title="Download sales-data.json for GitHub repo">Export JSON</button>
-    </div>
-  </div>
-</header>
-
-<div class="nav-wrap">
-  <div class="nav-inner">
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="summary" onclick="switchTab('summary')">Summary</button>
-      <button class="tab" data-tab="trend" onclick="switchTab('trend')">Daily Trend <span class="count-pill" id="tabDaysCount">1d</span></button>
-      <button class="tab" data-tab="invoices" onclick="switchTab('invoices')">Invoice Register <span class="count-pill" id="tabInvCount">21</span></button>
-      <button class="tab" data-tab="products" onclick="switchTab('products')">Products &amp; Pricing</button>
-      <button class="tab" data-tab="audit" onclick="switchTab('audit')">Audit Flags <span class="count-pill alert" id="tabAuditCount">0</span></button>
-      <button class="tab" data-tab="upload" onclick="switchTab('upload')">Upload &amp; G-Sheet Sync</button>
-      <button class="tab" data-tab="github" onclick="switchTab('github')">GitHub Setup Guide</button>
-    </nav>
-    <div class="status-strip">
-      <span class="pill pill-info" id="activeRowsPill">58 rows</span>
-      <span class="pill pill-pass" id="reconPill">✓ Math Reconciled</span>
-      <span class="pill pill-high" id="flagPill">Audit Check</span>
-    </div>
-  </div>
-</div>
-
-<main class="main">
-  <div class="source-banner">
-    <div id="dataSourceInfo"><strong>Active Dataset:</strong> Loading…</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-light btn-sm" onclick="refreshFromRepo()">↻ Reload Repo JSON</button>
-      <button class="btn btn-light btn-sm" id="btnQuickGSheet" style="display:none;" onclick="syncGoogleSheet(true)">↻ Re-Sync Saved G-Sheet</button>
-    </div>
-  </div>
-
-  <!-- ===================== TAB 1: SUMMARY ===================== -->
-  <section id="tab-summary" class="tab-panel active">
-    <div class="kpi-grid" id="kpiGrid"></div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hdr"><h2>Grand Total Sales by State (₹)</h2><span class="sub">Normalized state casing</span></div>
-        <div class="card-body"><div class="chart-box"><canvas id="chartState"></canvas></div></div>
-      </div>
-      <div class="card">
-        <div class="card-hdr"><h2>Basic Value by Item Category (₹)</h2><span class="sub">Pre-GST sales mix</span></div>
-        <div class="card-body"><div class="chart-box"><canvas id="chartCat"></canvas></div></div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hdr"><h2>Grand Total by Sales Executive (₹)</h2><span class="sub">Active date selection</span></div>
-        <div class="card-body"><div class="chart-box"><canvas id="chartExec"></canvas></div></div>
-      </div>
-      <div class="card">
-        <div class="card-hdr"><h2>Receivables Mix by Credit Terms (GT ₹)</h2><span class="sub">0d Immediate vs 30–45d Deferred</span></div>
-        <div class="card-body"><div class="chart-box"><canvas id="chartCredit"></canvas></div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr"><h2>A. Sales &amp; GST Breakdown by State</h2><span class="sub">Intra-state (SGST+CGST) vs Inter-state (IGST)</span></div>
-      <div class="table-wrap"><table id="tblState"></table></div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hdr"><h2>B. Sales Breakdown by Item Category</h2></div>
-        <div class="table-wrap"><table id="tblCat"></table></div>
-      </div>
-      <div class="card">
-        <div class="card-hdr"><h2>C. Performance by Sales Executive</h2></div>
-        <div class="table-wrap"><table id="tblExec"></table></div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hdr"><h2>D. Receivables &amp; Credit Terms Aging</h2></div>
-        <div class="table-wrap"><table id="tblCredit"></table></div>
-      </div>
-      <div class="card">
-        <div class="card-hdr"><h2>E. Dispatch Carrier / Transporter Summary</h2></div>
-        <div class="table-wrap"><table id="tblTrans"></table></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr"><h2>F. Top 10 Customers — Dynamic Ranking</h2><span class="sub">Sorted by Basic Value (₹)</span></div>
-      <div class="table-wrap"><table id="tblTopCust"></table></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr"><h2>G. Automated Reconciliation &amp; Integrity Checks</h2><span class="sub">Live cross-table verification</span></div>
-      <div class="table-wrap"><table id="tblRecon"></table></div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 2: DAILY TREND ===================== -->
-  <section id="tab-trend" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hdr"><h2>Daily Grand Total Revenue Trend (₹)</h2><span class="sub">Auto-updates on every evening dump</span></div>
-        <div class="card-body"><div class="chart-box"><canvas id="chartTrendRev"></canvas></div></div>
-      </div>
-      <div class="card">
-        <div class="card-hdr"><h2>Daily Grand Total vs. Credit 30–45d Exposure (₹)</h2><span class="sub">Deferred receivables tracking</span></div>
-        <div class="card-body"><div class="chart-box"><canvas id="chartTrendCredit"></canvas></div></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-hdr"><h2>Daily Performance Log (All Uploaded Dates)</h2><span class="sub">Click any date row to view its dashboard</span></div>
-      <div class="table-wrap"><table id="tblTrend"></table></div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 3: INVOICE REGISTER ===================== -->
-  <section id="tab-invoices" class="tab-panel">
-    <div class="card">
-      <div class="card-hdr">
-        <div>
-          <h2>Invoice Register</h2>
-          <span class="sub">Editable Collection Status saves automatically in your browser</span>
-        </div>
-        <div class="filter-bar">
-          <input type="text" id="invSearch" placeholder="Search Invoice, Customer, PO, GSTIN…" oninput="renderInvoices()" style="width:240px;" />
-          <select class="ctrl" id="invFlagFilter" onchange="renderInvoices()">
-            <option value="ALL">All Invoices</option>
-            <option value="FLAGGED">Flagged Only</option>
-            <option value="OK">Clean (OK) Only</option>
-          </select>
-          <select class="ctrl" id="invStatusFilter" onchange="renderInvoices()">
-            <option value="ALL">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Paid">Paid</option>
-            <option value="Partial">Partial</option>
-            <option value="Overdue">Overdue</option>
-            <option value="Disputed">Disputed</option>
-            <option value="On Hold (Audit)">On Hold (Audit)</option>
-          </select>
-          <button class="btn btn-teal btn-sm" onclick="exportInvoicesCSV()">↓ Export CSV</button>
-        </div>
-      </div>
-      <div class="table-wrap"><table id="tblInvoices"></table></div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 4: PRODUCTS & PRICING ===================== -->
-  <section id="tab-products" class="tab-panel">
-    <div class="card">
-      <div class="card-hdr">
-        <div><h2>Section 1 — SKU Performance &amp; Unit-Price Spread</h2><span class="sub">Flags Dual HSN, UOM mismatches, packing HSN &amp; 0% GST</span></div>
-        <div class="filter-bar">
-          <input type="text" id="prodSearch" placeholder="Search SKU, Category, HSN…" oninput="renderProducts()" style="width:220px;" />
-          <select class="ctrl" id="prodFlagFilter" onchange="renderProducts()">
-            <option value="ALL">All SKUs</option>
-            <option value="HIGH_SPREAD">High Spread (&gt;50%)</option>
-            <option value="MD_FLAG">Master Data Flagged</option>
-          </select>
-        </div>
-      </div>
-      <div class="table-wrap"><table id="tblProducts"></table></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <h2>Section 2 — Same-Day, Same-Customer Rate Discrepancies</h2>
-        <span class="sub">Auto-detected whenever identical SKU billed at 2+ rates to same customer on same day</span>
-      </div>
-      <div class="table-wrap"><table id="tblRateDiff"></table></div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 5: AUDIT FLAGS ===================== -->
-  <section id="tab-audit" class="tab-panel">
-    <div class="kpi-grid" id="auditKpiGrid"></div>
-
-    <div class="card">
-      <div class="card-hdr"><h2>Section 1 — Real-Time Automated Control Checks (10 Rules)</h2><span class="sub">Re-evaluates live on every evening upload or date switch</span></div>
-      <div class="table-wrap"><table id="tblAutoChecks"></table></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <div><h2>Section 2 — Persistent CA / Owner Resolution Log</h2><span class="sub">Updates save to browser storage; export JSON to commit back to GitHub</span></div>
-        <button class="btn btn-navy btn-sm" onclick="toggleAddFlag()">+ Add Issue</button>
-      </div>
-      <div id="addFlagForm" style="display:none; padding:12px 16px; background:#F8FAFC; border-bottom:1px solid var(--border);">
-        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px;">
-          <input type="text" id="afRef" placeholder="Invoice / SKU Ref" />
-          <select class="ctrl" id="afSev"><option>High</option><option>Medium</option><option>Low</option></select>
-          <input type="text" id="afCat" placeholder="Category (e.g., Pricing)" />
-          <input type="number" id="afExp" placeholder="Exposure (₹)" step="0.01" />
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-          <input type="text" id="afDesc" placeholder="Issue description…" />
-          <input type="text" id="afAct" placeholder="Recommended action…" />
-        </div>
-        <button class="btn btn-teal btn-sm" onclick="addAuditLogItem()">Save Flag</button>
-        <button class="btn btn-light btn-sm" onclick="toggleAddFlag()">Cancel</button>
-      </div>
-      <div class="table-wrap"><table id="tblAuditLog"></table></div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 6: UPLOAD & G-SHEET SYNC ===================== -->
-  <section id="tab-upload" class="tab-panel">
-    <div class="grid-2">
-      <!-- Method 1: File Upload -->
-      <div class="card">
-        <div class="card-hdr"><h2>Option 1 — Upload Daily Report (.csv / .xlsx / .xls)</h2><span class="badge b-pass">Fastest</span></div>
-        <div class="card-body">
-          <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-            <div class="icon">📂</div>
-            <h3>Drop evening Report.csv or Excel dump here</h3>
-            <p>Or click to browse • Matches the 42-column ERP export verbatim</p>
-            <input type="file" id="fileInput" accept=".csv,.tsv,.xlsx,.xls" style="display:none;" onchange="handleFileSelect(event)" />
-          </div>
-          <div style="display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap;">
-            <label style="font-size:12px;font-weight:600;"><input type="radio" name="importMode" value="append" checked /> Append &amp; Deduplicate</label>
-            <label style="font-size:12px;font-weight:600;"><input type="radio" name="importMode" value="replace" /> Replace Entire Dataset</label>
-          </div>
-          <div id="uploadPreview" class="preview-box"></div>
-        </div>
-      </div>
-
-      <!-- Method 2: Google Sheet Live Link -->
-      <div class="card">
-        <div class="card-hdr"><h2>Option 2 — Sync Directly from a Google Sheet</h2><span class="badge b-blue">Live Link</span></div>
-        <div class="card-body">
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-            Keep pasting evening ERP dumps into a Google Sheet? Publish it once (<strong>File → Share → Publish to web → CSV</strong>) and paste the link below to pull live updates with one click!
-          </p>
-          <input type="url" id="gsheetUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" style="width:100%; margin-bottom:10px;" />
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-teal" onclick="syncGoogleSheet(false)">Fetch &amp; Sync Google Sheet</button>
-            <button class="btn btn-light" onclick="saveGSheetUrlOnly()">Save Link</button>
-          </div>
-          <div style="margin-top:12px; padding:10px 12px; background:#F8FAFC; border:1px solid var(--border); border-radius:7px; font-size:11.5px; color:var(--muted);">
-            <strong>Tip:</strong> Normal <code>/edit</code> URLs are also auto-converted to <code>/export?format=csv</code> (the sheet must be set to <em>Anyone with link can view</em> or Published to Web).
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Method 3: Copy-Paste Dump -->
-    <div class="card">
-      <div class="card-hdr"><h2>Option 3 — Paste Rows Directly from Google Sheets or Excel</h2><span class="sub">Accepts Tab-Separated (TSV) or CSV (with or without headers)</span></div>
-      <div class="card-body">
-        <textarea id="pasteDump" rows="5" style="width:100%; font-family:ui-monospace,monospace; font-size:11.5px;" placeholder="Copy rows from Google Sheets or Excel (e.g., Report.csv) and paste here…"></textarea>
-        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-navy" onclick="parsePastedDump()">Preview Pasted Data</button>
-          <button class="btn btn-light" onclick="document.getElementById('pasteDump').value=''">Clear Box</button>
-          <button class="btn btn-light" onclick="downloadTemplateCSV()">↓ Download 42-Col Header Template</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Method 4: Save to GitHub directly + Storage Controls -->
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hdr"><h2>Option 4 — Push Evening Dump Directly to GitHub Repo</h2><span class="badge b-warn">Optional • Team Sync</span></div>
-        <div class="card-body">
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-            Browser uploads save immediately to <strong>this device</strong>. To publish the latest evening dump to <strong>every teammate's screen</strong> on GitHub Pages, either export <code>sales-data.json</code> &amp; upload to <code>data/</code>, OR push straight via GitHub API below:
-          </p>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-            <input type="text" id="ghOwner" placeholder="GitHub username / org" />
-            <input type="text" id="ghRepo" placeholder="Repo name (e.g., frut-eod)" />
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-            <input type="text" id="ghBranch" value="main" placeholder="Branch (main)" />
-            <input type="text" id="ghPath" value="data/sales-data.json" placeholder="File path" />
-          </div>
-          <input type="password" id="ghToken" placeholder="Fine-grained Personal Access Token (stored locally in browser only)" style="width:100%; margin-bottom:10px;" />
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-navy" onclick="pushToGitHub()">↑ Commit &amp; Push to GitHub</button>
-            <button class="btn btn-light" onclick="saveGitHubConfig()">Save Repo Info</button>
-          </div>
-          <p style="font-size:11px; color:var(--muted); margin-top:8px;">
-            Security note: Token stays strictly in your browser's <code>localStorage</code> and is sent only to <code>api.github.com</code>. Scope it strictly to <strong>Contents: Read &amp; write</strong> on this single repo.
-          </p>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hdr"><h2>Storage, Backup &amp; Reset Controls</h2></div>
-        <div class="card-body">
-          <div id="storageStats" style="margin-bottom:12px; font-size:12.5px; color:var(--text);"></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-teal" onclick="exportAllJSON()">↓ Export sales-data.json</button>
-            <button class="btn btn-light" onclick="exportAllCSV()">↓ Export Normalized CSV</button>
-            <button class="btn btn-danger" onclick="resetToBaseline()">↺ Reset to 22-Dec-2026 Baseline</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr"><h2>Raw Sales Data Preview (First 100 Matching Rows)</h2><span class="sub">Currently active date filter</span></div>
-      <div class="table-wrap"><table id="tblRaw"></table></div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 7: GITHUB SETUP GUIDE ===================== -->
-  <section id="tab-github" class="tab-panel">
-    <div class="card">
-      <div class="card-hdr"><h2>Deploy to GitHub Pages in 5 Minutes (Free, Zero Build Tools)</h2><span class="badge b-pass">Static HTML</span></div>
-      <div class="card-body">
-        <ul class="step-list">
-          <li class="step-item">
-            <div class="step-num">1</div>
-            <div><strong>Create a new GitHub repository:</strong> Go to <code>github.com/new</code>, name it e.g. <code>frut-eod-dashboard</code>, pick <strong>Private</strong> (recommended for internal sales data) or <strong>Public</strong>, and click <em>Create repository</em>.</div>
-          </li>
-          <li class="step-item">
-            <div class="step-num">2</div>
-            <div><strong>Upload the site files:</strong> Unzip <code>frut-eod-dashboard-github.zip</code> and upload <code>index.html</code>, the <code>data/</code> folder (containing <code>sales-data.json</code>), and <code>README.md</code> using <em>Add file → Upload files</em> → <em>Commit changes</em>.</div>
-          </li>
-          <li class="step-item">
-            <div class="step-num">3</div>
-            <div><strong>Enable GitHub Pages:</strong> Open <em>Settings → Pages</em> → under <em>Build and deployment</em> select <strong>Deploy from a branch</strong> (<code>main</code> / <code>/(root)</code>) → click <em>Save</em>. Within ~60 seconds, your live URL is ready at <code>https://&lt;your-username&gt;.github.io/frut-eod-dashboard/</code>. (Note: free GitHub Pages sites on personal accounts require a <em>Public</em> repo — for private access, deploy the same GitHub repo free via Cloudflare Pages / Netlify / Vercel with password protection.)</div>
-          </li>
-          <li class="step-item">
-            <div class="step-num">4</div>
-            <div><strong>Evening Update Routine (Choose Any 1 Workflow):</strong>
-              <ul style="margin:6px 0 0 18px; font-size:12px;">
-                <li><strong>Google Sheet Live Link:</strong> Paste daily ERP dumps into your Google Sheet → share link once in <em>Upload &amp; G-Sheet Sync → Option 2</em>. Anyone opening the site clicks <em>Re-Sync</em> to pull live numbers.</li>
-                <li><strong>Shared GitHub Repo Sync:</strong> Upload the evening <code>Report.csv</code> in <em>Option 1</em> → click <em>Export sales-data.json</em> (or <em>Commit &amp; Push to GitHub</em> in Option 4) to overwrite <code>data/sales-data.json</code>. Every teammate automatically loads the new day's figures!</li>
-              </ul>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr"><h2>Expected Evening Report.csv Column Schema (42 Columns — Exact Match)</h2></div>
-      <div class="card-body">
-        <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">
-          The importer auto-maps columns by header name (case-insensitive, spaces/punctuation ignored) so even slightly reordered dumps or Google Sheet exports parse cleanly:
-        </p>
-        <pre class="code-block">Sl No, Customer Group, Customer, Search Name, GST No, State, City, Bill To, Ship To,
-Profit Centre, Invoice Type, Invoice No, Invoice Dt, SO No, SO Date, PO No, PO Date,
-Sales Executive, Item Category, Product, Description, Serial Nos, Transporter, Shipment No,
-Ewb No, Ewb Dt., BuyBack Amt, Warranty (Months), HSN, UOM, Qty, Basic Rate, Basic Value,
-SGST %, SGST Amt, CGST %, CGST Amt, IGST %, IGST Amt, Grand Total, Execution Days, Credit Days</pre>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div class="footer-note">
-  FRUT Auto EOD Sales &amp; Audit Portal • Pre-loaded with baseline 22-Dec-2026 (58 rows) • Selling-rate data only (no COGS) — confirm GST/HSN/E-Way Bill flags with CA before GSTR-1 filing.
-</div>
-<div id="toast" class="toast"></div>
-
-<script>
-// ==================== EMBEDDED BASELINE DATA (22-Dec-2026) ====================
-const SEED_ROWS = [{"slNo": 1, "custGroup": "Vaikra Blends", "customer": "FH1615 Vaikra Blends", "searchName": "Vaikra Blends", "gstNo": "29AARFV2274J1ZF", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/74", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/140", "soDate": "2026-12-21", "poNo": "2026-12-21", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I047 IQF Strawberry", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 60.0, "basicRate": 150.0, "basicValue": 9000.0, "sgstPct": 3.0, "sgstAmt": 225.0, "cgstPct": 3.0, "cgstAmt": 225.0, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 9450.0, "execDays": 1, "creditDays": 30}, {"slNo": 2, "custGroup": "Vaikra Blends", "customer": "FH1615 Vaikra Blends", "searchName": "Vaikra Blends", "gstNo": "29AARFV2274J1ZF", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/74", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/140", "soDate": "2026-12-21", "poNo": "2026-12-21", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I059 FROZEN Fig Slice With Skin", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 10.0, "basicRate": 275.0, "basicValue": 2750.0, "sgstPct": 3.0, "sgstAmt": 68.75, "cgstPct": 3.0, "cgstAmt": 68.75, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 2887.5, "execDays": 1, "creditDays": 30}, {"slNo": 3, "custGroup": "-", "customer": "PC002 Compass India Food Services Privated Limited", "searchName": "Compass India Food Services Privated Limited", "gstNo": "29AADCC9070A2ZS", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/75", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/127", "soDate": "2026-12-21", "poNo": "4100310011", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I047 IQF Strawberry", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 50.0, "basicRate": 488.0, "basicValue": 24400.0, "sgstPct": 3.0, "sgstAmt": 610.0, "cgstPct": 3.0, "cgstAmt": 610.0, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 25620.0, "execDays": 1, "creditDays": 30}, {"slNo": 4, "custGroup": "PH4 Food & Beverages Private Limited", "customer": "FH1072 PH4 Food & Beverages Private Limited", "searchName": "PH4 Food & Beverages Private Limited", "gstNo": "29AAFCP2203E1ZT", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/76", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/119", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Dried", "product": "I081 Dried Cranberry 1 Kg", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "8134030", "uom": "KGS", "qty": 1.0, "basicRate": 701.5, "basicValue": 701.5, "sgstPct": 3.0, "sgstAmt": 17.54, "cgstPct": 3.0, "cgstAmt": 17.54, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 736.58, "execDays": 1, "creditDays": 30}, {"slNo": 5, "custGroup": "PH4 Food & Beverages Private Limited", "customer": "FH1072 PH4 Food & Beverages Private Limited", "searchName": "PH4 Food & Beverages Private Limited", "gstNo": "29AAFCP2203E1ZT", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/77", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/141", "soDate": "2026-12-22", "poNo": "2026-12-22", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I010 FROZEN Avocado Halves", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 1150.0, "basicValue": 5750.0, "sgstPct": 3.0, "sgstAmt": 143.75, "cgstPct": 3.0, "cgstAmt": 143.75, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 6037.5, "execDays": 0, "creditDays": 30}, {"slNo": 6, "custGroup": "PH4 Food & Beverages Private Limited", "customer": "FH1072 PH4 Food & Beverages Private Limited", "searchName": "PH4 Food & Beverages Private Limited", "gstNo": "29AAFCP2203E1ZT", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/77", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/141", "soDate": "2026-12-22", "poNo": "2026-12-22", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I012 IQF Blueberry Cultivated", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 1435.0, "basicValue": 7175.0, "sgstPct": 3.0, "sgstAmt": 179.38, "cgstPct": 3.0, "cgstAmt": 179.38, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 7533.76, "execDays": 0, "creditDays": 30}, {"slNo": 7, "custGroup": "PH4 Food & Beverages Private Limited", "customer": "FH1072 PH4 Food & Beverages Private Limited", "searchName": "PH4 Food & Beverages Private Limited", "gstNo": "29AAFCP2203E1ZT", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/77", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/141", "soDate": "2026-12-22", "poNo": "2026-12-22", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I067 FROZEN Corn Tortilla 3 Inch", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "19059090", "uom": "NOS", "qty": 10.0, "basicRate": 300.0, "basicValue": 3000.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 3000.0, "execDays": 0, "creditDays": 30}, {"slNo": 8, "custGroup": "-", "customer": "FH002 12th Main Hospitality LLP (Concu)", "searchName": "12th Main Hospitality LLP (Concu)", "gstNo": "29AADFZ2431K1ZW", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/78", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/139", "soDate": "2026-12-22", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-Frozen", "product": "I010 FROZEN Avocado Halves", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 6.0, "basicRate": 1075.0, "basicValue": 6450.0, "sgstPct": 3.0, "sgstAmt": 161.25, "cgstPct": 3.0, "cgstAmt": 161.25, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 6772.5, "execDays": 0, "creditDays": 30}, {"slNo": 9, "custGroup": "Agile Agri Foodwork Llp", "customer": "FH033 Agile Agri Foodwork Llp", "searchName": "Agile Agri Foodwork Llp", "gstNo": "29ABNFA2712M1Z5", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/79", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/116", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I012 IQF Blueberry Cultivated", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 662.0, "basicValue": 3310.0, "sgstPct": 3.0, "sgstAmt": 82.75, "cgstPct": 3.0, "cgstAmt": 82.75, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 3475.5, "execDays": 1, "creditDays": 0}, {"slNo": 10, "custGroup": "Agile Agri Foodwork Llp", "customer": "FH033 Agile Agri Foodwork Llp", "searchName": "Agile Agri Foodwork Llp", "gstNo": "29ABNFA2712M1Z5", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/79", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/116", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I023 IQF Blackberry IQF 1Kg", "transporter": "Default", "ewbNo": "", "hsn": "8112090", "uom": "KGS", "qty": 5.0, "basicRate": 825.0, "basicValue": 4125.0, "sgstPct": 3.0, "sgstAmt": 103.13, "cgstPct": 3.0, "cgstAmt": 103.13, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 4331.26, "execDays": 1, "creditDays": 0}, {"slNo": 11, "custGroup": "Agile Agri Foodwork Llp", "customer": "FH033 Agile Agri Foodwork Llp", "searchName": "Agile Agri Foodwork Llp", "gstNo": "29ABNFA2712M1Z5", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/79", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/116", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-Frozen", "product": "I048 Frozen Alphonso Mango Slices", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 350.0, "basicValue": 1750.0, "sgstPct": 3.0, "sgstAmt": 43.75, "cgstPct": 3.0, "cgstAmt": 43.75, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 1837.5, "execDays": 1, "creditDays": 0}, {"slNo": 12, "custGroup": "Agile Agri Foodwork Llp", "customer": "FH033 Agile Agri Foodwork Llp", "searchName": "Agile Agri Foodwork Llp", "gstNo": "29ABNFA2712M1Z5", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/79", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/116", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I179 IQF Premium Berry Mix 1Kg", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 15.0, "basicRate": 615.0, "basicValue": 9225.0, "sgstPct": 3.0, "sgstAmt": 230.63, "cgstPct": 3.0, "cgstAmt": 230.63, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 9686.26, "execDays": 1, "creditDays": 0}, {"slNo": 13, "custGroup": "Agile Agri Foodwork Llp", "customer": "FH033 Agile Agri Foodwork Llp", "searchName": "Agile Agri Foodwork Llp", "gstNo": "29ABNFA2712M1Z5", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/79", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/116", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I047 IQF Strawberry", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 390.47, "basicValue": 1952.35, "sgstPct": 3.0, "sgstAmt": 48.81, "cgstPct": 3.0, "cgstAmt": 48.81, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 2049.97, "execDays": 1, "creditDays": 0}, {"slNo": 14, "custGroup": "Agile Agri Foodwork Llp", "customer": "FH033 Agile Agri Foodwork Llp", "searchName": "Agile Agri Foodwork Llp", "gstNo": "29ABNFA2712M1Z5", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/79", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/116", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I042 IQF Sour Cherry", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 795.0, "basicValue": 3975.0, "sgstPct": 3.0, "sgstAmt": 99.38, "cgstPct": 3.0, "cgstAmt": 99.38, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 4173.76, "execDays": 1, "creditDays": 0}, {"slNo": 15, "custGroup": "Agile Agri Foodwork Llp", "customer": "FH033 Agile Agri Foodwork Llp", "searchName": "Agile Agri Foodwork Llp", "gstNo": "29ABNFA2712M1Z5", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/79", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/116", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I036 IQF Cranberry 1Kg", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 3.0, "basicRate": 550.0, "basicValue": 1650.0, "sgstPct": 3.0, "sgstAmt": 41.25, "cgstPct": 3.0, "cgstAmt": 41.25, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 1732.5, "execDays": 1, "creditDays": 0}, {"slNo": 16, "custGroup": "-", "customer": "PO004 Online Orders ( FRUT )", "searchName": "Online Orders ( FRUT )", "gstNo": "-", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/80", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/126", "soDate": "2026-12-21", "poNo": "WhatsApp", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-Ambient", "product": "I088 Blueberry Cultivated Filling 500 gms", "transporter": "Default", "ewbNo": "", "hsn": "20079990", "uom": "KGS", "qty": 1.0, "basicRate": 304.0, "basicValue": 304.0, "sgstPct": 3.0, "sgstAmt": 7.6, "cgstPct": 3.0, "cgstAmt": 7.6, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 319.2, "execDays": 1, "creditDays": 0}, {"slNo": 17, "custGroup": "-", "customer": "PO004 Online Orders ( FRUT )", "searchName": "Online Orders ( FRUT )", "gstNo": "-", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/80", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/126", "soDate": "2026-12-21", "poNo": "WhatsApp", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-Ambient", "product": "I087 Strawberry Filling 500 gms", "transporter": "Default", "ewbNo": "", "hsn": "20079990", "uom": "KGS", "qty": 1.0, "basicRate": 240.28, "basicValue": 240.28, "sgstPct": 3.0, "sgstAmt": 6.01, "cgstPct": 3.0, "cgstAmt": 6.01, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 252.3, "execDays": 1, "creditDays": 0}, {"slNo": 18, "custGroup": "-", "customer": "PO004 Online Orders ( FRUT )", "searchName": "Online Orders ( FRUT )", "gstNo": "-", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/81", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/117", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-Dried", "product": "I074 Dried Cranberry 300 gms", "transporter": "Default", "ewbNo": "", "hsn": "8134030", "uom": "KGS", "qty": 1.0, "basicRate": 347.0, "basicValue": 347.0, "sgstPct": 3.0, "sgstAmt": 8.68, "cgstPct": 3.0, "cgstAmt": 8.68, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 364.36, "execDays": 1, "creditDays": 0}, {"slNo": 19, "custGroup": "-", "customer": "PO004 Online Orders ( FRUT )", "searchName": "Online Orders ( FRUT )", "gstNo": "-", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/82", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/137", "soDate": "2026-12-21", "poNo": "WA#1128", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-Ambient", "product": "I087 Strawberry Filling 500 gms", "transporter": "By Self", "ewbNo": "", "hsn": "20079990", "uom": "KGS", "qty": 1.0, "basicRate": 231.42, "basicValue": 231.42, "sgstPct": 3.0, "sgstAmt": 5.79, "cgstPct": 3.0, "cgstAmt": 5.79, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 243.0, "execDays": 1, "creditDays": 0}, {"slNo": 20, "custGroup": "PH4 Food & Beverages Private Limited", "customer": "FH1072 PH4 Food & Beverages Private Limited", "searchName": "PH4 Food & Beverages Private Limited", "gstNo": "29AAFCP2203E1ZT", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/83", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/144", "soDate": "2026-12-22", "poNo": "22-12-2026/1", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I010 FROZEN Avocado Halves", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 1150.0, "basicValue": 5750.0, "sgstPct": 3.0, "sgstAmt": 143.75, "cgstPct": 3.0, "cgstAmt": 143.75, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 6037.5, "execDays": 0, "creditDays": 30}, {"slNo": 21, "custGroup": "PH4 Food & Beverages Private Limited", "customer": "FH1072 PH4 Food & Beverages Private Limited", "searchName": "PH4 Food & Beverages Private Limited", "gstNo": "29AAFCP2203E1ZT", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/83", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/144", "soDate": "2026-12-22", "poNo": "22-12-2026/1", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I012 IQF Blueberry Cultivated", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 5.0, "basicRate": 575.0, "basicValue": 2875.0, "sgstPct": 3.0, "sgstAmt": 71.88, "cgstPct": 3.0, "cgstAmt": 71.88, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 3018.76, "execDays": 0, "creditDays": 30}, {"slNo": 22, "custGroup": "PH4 Food & Beverages Private Limited", "customer": "FH1072 PH4 Food & Beverages Private Limited", "searchName": "PH4 Food & Beverages Private Limited", "gstNo": "29AAFCP2203E1ZT", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/83", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/144", "soDate": "2026-12-22", "poNo": "22-12-2026/1", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I067 FROZEN Corn Tortilla 3 Inch", "transporter": "Sumukham Vehicle", "ewbNo": "", "hsn": "19059090", "uom": "NOS", "qty": 10.0, "basicRate": 300.0, "basicValue": 3000.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 3000.0, "execDays": 0, "creditDays": 30}, {"slNo": 23, "custGroup": "Crew Commune Llp", "customer": "FH308 Crew Commune Llp", "searchName": "Crew Commune Llp", "gstNo": "", "state": "TAMILNADU", "city": "SALEM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/84", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/118", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I179 IQF Premium Berry Mix 1Kg", "transporter": "Bus Parcel", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 7.0, "basicRate": 768.75, "basicValue": 5381.25, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 269.06, "grandTotal": 5650.31, "execDays": 1, "creditDays": 0}, {"slNo": 24, "custGroup": "Crew Commune Llp", "customer": "FH308 Crew Commune Llp", "searchName": "Crew Commune Llp", "gstNo": "", "state": "TAMILNADU", "city": "SALEM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/84", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/118", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "PACKING MATERIAL", "product": "TCS Thermocol", "transporter": "Bus Parcel", "ewbNo": "", "hsn": "8119090", "uom": "NOS", "qty": 1.0, "basicRate": 300.0, "basicValue": 300.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 15.0, "grandTotal": 315.0, "execDays": 1, "creditDays": 0}, {"slNo": 25, "custGroup": "Crew Commune Llp", "customer": "FH308 Crew Commune Llp", "searchName": "Crew Commune Llp", "gstNo": "", "state": "TAMILNADU", "city": "SALEM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/84", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/118", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "PACKING MATERIAL", "product": "DIS Dry Ice", "transporter": "Bus Parcel", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 500.0, "basicValue": 500.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 25.0, "grandTotal": 525.0, "execDays": 1, "creditDays": 0}, {"slNo": 26, "custGroup": "Crew Commune Llp", "customer": "FH308 Crew Commune Llp", "searchName": "Crew Commune Llp", "gstNo": "", "state": "TAMILNADU", "city": "SALEM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/84", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/118", "soDate": "2026-12-21", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "NON INVENTORY", "product": "I072 Freight Charges", "transporter": "Bus Parcel", "ewbNo": "", "hsn": "8119090", "uom": "NOS", "qty": 1.0, "basicRate": 400.0, "basicValue": 400.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 20.0, "grandTotal": 420.0, "execDays": 1, "creditDays": 0}, {"slNo": 27, "custGroup": "Bliss Chocolates India Pvt Ltd ( Mumbai)", "customer": "FH169 Bliss Chocolates India Pvt Ltd ( Mumbai)", "searchName": "Bliss Chocolates India Pvt Ltd ( Mumbai)", "gstNo": "27AAGCB2435F1ZY", "state": "Maharashtra", "city": "Thane", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/86", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/147", "soDate": "2026-12-22", "poNo": "PUR-ORD-MUM-2026-03354", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I069 Banana Puree", "transporter": "Anand Travels", "ewbNo": "", "hsn": "20079990", "uom": "KGS", "qty": 100.0, "basicRate": 185.0, "basicValue": 18500.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 925.0, "grandTotal": 19425.0, "execDays": 0, "creditDays": 45}, {"slNo": 28, "custGroup": "Agropine Foods Private Limited", "customer": "PA009 Agropine Foods Private Limited", "searchName": "Agropine Foods Private Limited", "gstNo": "32ABGCA6869F1ZK", "state": "Kerala", "city": "ERNAKULAM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/87", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/131", "soDate": "2026-12-21", "poNo": "AFPL/PO/2026/004", "salesExec": "FR-HO-E002 Rajesh Menon", "itemCategory": "FRUT-IQF", "product": "I122 IQF Berry Mix 200 gms", "transporter": "SPA Travels", "ewbNo": "", "hsn": "8119099", "uom": "KGS", "qty": 20.0, "basicRate": 261.0, "basicValue": 5220.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 261.0, "grandTotal": 5481.0, "execDays": 1, "creditDays": 0}, {"slNo": 29, "custGroup": "Agropine Foods Private Limited", "customer": "PA009 Agropine Foods Private Limited", "searchName": "Agropine Foods Private Limited", "gstNo": "32ABGCA6869F1ZK", "state": "Kerala", "city": "ERNAKULAM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/87", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/131", "soDate": "2026-12-21", "poNo": "AFPL/PO/2026/004", "salesExec": "FR-HO-E002 Rajesh Menon", "itemCategory": "FRUT-IQF", "product": "I125 IQF Black Berry 200 gms", "transporter": "SPA Travels", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 15.0, "basicRate": 261.0, "basicValue": 3915.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 195.75, "grandTotal": 4110.75, "execDays": 1, "creditDays": 0}, {"slNo": 30, "custGroup": "Agropine Foods Private Limited", "customer": "PA009 Agropine Foods Private Limited", "searchName": "Agropine Foods Private Limited", "gstNo": "32ABGCA6869F1ZK", "state": "Kerala", "city": "ERNAKULAM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/87", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/131", "soDate": "2026-12-21", "poNo": "AFPL/PO/2026/004", "salesExec": "FR-HO-E002 Rajesh Menon", "itemCategory": "FRUT-IQF", "product": "I121 IQF Cranberry 200 gms", "transporter": "SPA Travels", "ewbNo": "", "hsn": "8119091", "uom": "KGS", "qty": 10.0, "basicRate": 225.0, "basicValue": 2250.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 112.5, "grandTotal": 2362.5, "execDays": 1, "creditDays": 0}, {"slNo": 31, "custGroup": "Agropine Foods Private Limited", "customer": "PA009 Agropine Foods Private Limited", "searchName": "Agropine Foods Private Limited", "gstNo": "32ABGCA6869F1ZK", "state": "Kerala", "city": "ERNAKULAM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/87", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/131", "soDate": "2026-12-21", "poNo": "AFPL/PO/2026/004", "salesExec": "FR-HO-E002 Rajesh Menon", "itemCategory": "FRUT-IQF", "product": "I118 IQF Raspberry 200 gms", "transporter": "SPA Travels", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 10.0, "basicRate": 346.8, "basicValue": 3468.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 173.4, "grandTotal": 3641.4, "execDays": 1, "creditDays": 0}, {"slNo": 32, "custGroup": "Agropine Foods Private Limited", "customer": "PA009 Agropine Foods Private Limited", "searchName": "Agropine Foods Private Limited", "gstNo": "32ABGCA6869F1ZK", "state": "Kerala", "city": "ERNAKULAM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/87", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/131", "soDate": "2026-12-21", "poNo": "AFPL/PO/2026/004", "salesExec": "FR-HO-E002 Rajesh Menon", "itemCategory": "FRUT-IQF", "product": "I119 IQF Strawberry 200 gms", "transporter": "SPA Travels", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 20.0, "basicRate": 177.0, "basicValue": 3540.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 177.0, "grandTotal": 3717.0, "execDays": 1, "creditDays": 0}, {"slNo": 33, "custGroup": "Agropine Foods Private Limited", "customer": "PA009 Agropine Foods Private Limited", "searchName": "Agropine Foods Private Limited", "gstNo": "32ABGCA6869F1ZK", "state": "Kerala", "city": "ERNAKULAM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/87", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/131", "soDate": "2026-12-21", "poNo": "AFPL/PO/2026/004", "salesExec": "FR-HO-E002 Rajesh Menon", "itemCategory": "FRUT-IQF", "product": "I117 IQF Blue Berry 200 gms", "transporter": "SPA Travels", "ewbNo": "", "hsn": "8119092", "uom": "KGS", "qty": 15.0, "basicRate": 195.0, "basicValue": 2925.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 146.25, "grandTotal": 3071.25, "execDays": 1, "creditDays": 0}, {"slNo": 34, "custGroup": "Agropine Foods Private Limited", "customer": "PA009 Agropine Foods Private Limited", "searchName": "Agropine Foods Private Limited", "gstNo": "32ABGCA6869F1ZK", "state": "Kerala", "city": "ERNAKULAM", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/87", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/131", "soDate": "2026-12-21", "poNo": "AFPL/PO/2026/004", "salesExec": "FR-HO-E002 Rajesh Menon", "itemCategory": "FRUT-Frozen", "product": "I010 FROZEN Avocado Halves", "transporter": "SPA Travels", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 2.0, "basicRate": 1320.0, "basicValue": 2640.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 132.0, "grandTotal": 2772.0, "execDays": 1, "creditDays": 0}, {"slNo": 35, "custGroup": "Spreaders Foods Solutions", "customer": "FH1382 Spreaders Foods Solutions", "searchName": "Spreaders Foods Solutions", "gstNo": "36AIDPD0277F1ZO", "state": "Telangana", "city": "Hyderabad", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/88", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/151", "soDate": "2026-12-22", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I012 IQF Blueberry Cultivated", "transporter": "Jabbar Travel", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 20.0, "basicRate": 662.0, "basicValue": 13240.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 662.0, "grandTotal": 13902.0, "execDays": 0, "creditDays": 30}, {"slNo": 36, "custGroup": "Spreaders Foods Solutions", "customer": "FH1382 Spreaders Foods Solutions", "searchName": "Spreaders Foods Solutions", "gstNo": "36AIDPD0277F1ZO", "state": "Telangana", "city": "Hyderabad", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/88", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/151", "soDate": "2026-12-22", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I047 IQF Strawberry", "transporter": "Jabbar Travel", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 20.0, "basicRate": 390.47, "basicValue": 7809.4, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 390.47, "grandTotal": 8199.87, "execDays": 0, "creditDays": 30}, {"slNo": 37, "custGroup": "Spreaders Foods Solutions", "customer": "FH1382 Spreaders Foods Solutions", "searchName": "Spreaders Foods Solutions", "gstNo": "36AIDPD0277F1ZO", "state": "Telangana", "city": "Hyderabad", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/88", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/151", "soDate": "2026-12-22", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I054 FROZEN Vietnam Avocado Halves", "transporter": "Jabbar Travel", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 40.0, "basicRate": 475.0, "basicValue": 19000.0, "sgstPct": 0.0, "sgstAmt": 0.0, "cgstPct": 0.0, "cgstAmt": 0.0, "igstPct": 5.0, "igstAmt": 950.0, "grandTotal": 19950.0, "execDays": 0, "creditDays": 30}, {"slNo": 38, "custGroup": "Zenforest cafe", "customer": "FH1701 Zenforest cafe", "searchName": "Zenforest cafe", "gstNo": "29AAKCB8328B1ZM", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/89", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/155", "soDate": "2026-12-22", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I048 Frozen Alphonso Mango Slices", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 4.0, "basicRate": 495.0, "basicValue": 1980.0, "sgstPct": 3.0, "sgstAmt": 49.5, "cgstPct": 3.0, "cgstAmt": 49.5, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 2079.0, "execDays": 0, "creditDays": 0}, {"slNo": 39, "custGroup": "Zenforest cafe", "customer": "FH1701 Zenforest cafe", "searchName": "Zenforest cafe", "gstNo": "29AAKCB8328B1ZM", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/89", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/155", "soDate": "2026-12-22", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-IQF", "product": "I047 IQF Strawberry", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 6.0, "basicRate": 488.09, "basicValue": 2928.54, "sgstPct": 3.0, "sgstAmt": 73.21, "cgstPct": 3.0, "cgstAmt": 73.21, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 3074.96, "execDays": 0, "creditDays": 0}, {"slNo": 40, "custGroup": "High Laban", "customer": "PI001 High Laban", "searchName": "High Laban", "gstNo": "29EJHPP3667N1Z8", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/90", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/148", "soDate": "2026-12-22", "poNo": "WA-22122026-02", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I029 FROZEN Totapuri Mango Diced", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 437.5, "basicValue": 437.5, "sgstPct": 3.0, "sgstAmt": 10.94, "cgstPct": 3.0, "cgstAmt": 10.94, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 459.38, "execDays": 0, "creditDays": 0}, {"slNo": 41, "custGroup": "High Laban", "customer": "PI001 High Laban", "searchName": "High Laban", "gstNo": "29EJHPP3667N1Z8", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/90", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/148", "soDate": "2026-12-22", "poNo": "WA-22122026-02", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-IQF", "product": "I012 IQF Blueberry Cultivated", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 827.5, "basicValue": 827.5, "sgstPct": 3.0, "sgstAmt": 20.69, "cgstPct": 3.0, "cgstAmt": 20.69, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 868.88, "execDays": 0, "creditDays": 0}, {"slNo": 42, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-IQF", "product": "I047 IQF Strawberry", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 165.0, "basicValue": 165.0, "sgstPct": 3.0, "sgstAmt": 4.13, "cgstPct": 3.0, "cgstAmt": 4.13, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 173.26, "execDays": 0, "creditDays": 0}, {"slNo": 43, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-IQF", "product": "I012 IQF Blueberry Cultivated", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 385.0, "basicValue": 385.0, "sgstPct": 3.0, "sgstAmt": 9.63, "cgstPct": 3.0, "cgstAmt": 9.63, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 404.26, "execDays": 0, "creditDays": 0}, {"slNo": 44, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I040 FROZEN Jamun Slice", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 275.0, "basicValue": 275.0, "sgstPct": 3.0, "sgstAmt": 6.88, "cgstPct": 3.0, "cgstAmt": 6.88, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 288.76, "execDays": 0, "creditDays": 0}, {"slNo": 45, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I011 FROZEN Jamun Puree", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 295.0, "basicValue": 295.0, "sgstPct": 3.0, "sgstAmt": 7.38, "cgstPct": 3.0, "cgstAmt": 7.38, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 309.76, "execDays": 0, "creditDays": 0}, {"slNo": 46, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I006 FROZEN Custard Apple Pulp", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 375.0, "basicValue": 375.0, "sgstPct": 3.0, "sgstAmt": 9.38, "cgstPct": 3.0, "cgstAmt": 9.38, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 393.76, "execDays": 0, "creditDays": 0}, {"slNo": 47, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-IQF", "product": "I183 IQF Mulberry 1 Kg", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "NOS", "qty": 2.0, "basicRate": 625.0, "basicValue": 1250.0, "sgstPct": 3.0, "sgstAmt": 31.25, "cgstPct": 3.0, "cgstAmt": 31.25, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 1312.5, "execDays": 0, "creditDays": 0}, {"slNo": 48, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I046 FROZEN Passion Frut Puree Seedless", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 785.0, "basicValue": 785.0, "sgstPct": 3.0, "sgstAmt": 19.63, "cgstPct": 3.0, "cgstAmt": 19.63, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 824.26, "execDays": 0, "creditDays": 0}, {"slNo": 49, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I044 FROZEN Strawberry Puree", "transporter": "By Self", "ewbNo": "", "hsn": "20079990", "uom": "KGS", "qty": 1.0, "basicRate": 675.0, "basicValue": 675.0, "sgstPct": 3.0, "sgstAmt": 16.88, "cgstPct": 3.0, "cgstAmt": 16.88, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 708.76, "execDays": 0, "creditDays": 0}, {"slNo": 50, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-IQF", "product": "I027 IQF Raspberry 1Kg", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 1150.0, "basicValue": 1150.0, "sgstPct": 3.0, "sgstAmt": 28.75, "cgstPct": 3.0, "cgstAmt": 28.75, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 1207.5, "execDays": 0, "creditDays": 0}, {"slNo": 51, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-IQF", "product": "I042 IQF Sour Cherry", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 795.0, "basicValue": 795.0, "sgstPct": 3.0, "sgstAmt": 19.88, "cgstPct": 3.0, "cgstAmt": 19.88, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 834.76, "execDays": 0, "creditDays": 0}, {"slNo": 52, "custGroup": "-", "customer": "PS003 Symega Food Ingredients Limited", "searchName": "Symega Food Ingredients Limited", "gstNo": "29AAKCS0062P1ZT", "state": "Karnataka", "city": "BANGALORE RURAL", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/91", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/158", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-IQF", "product": "I036 IQF Cranberry 1Kg", "transporter": "By Self", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 550.0, "basicValue": 550.0, "sgstPct": 3.0, "sgstAmt": 13.75, "cgstPct": 3.0, "cgstAmt": 13.75, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 577.5, "execDays": 0, "creditDays": 0}, {"slNo": 53, "custGroup": "-", "customer": "PO004 Online Orders ( FRUT )", "searchName": "Online Orders ( FRUT )", "gstNo": "-", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/92", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/143", "soDate": "2026-12-22", "poNo": "#1129", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I131 IQF Blue Berry Cultivated 400 gms", "transporter": "Default", "ewbNo": "", "hsn": "8119092", "uom": "KGS", "qty": 1.0, "basicRate": 558.2, "basicValue": 558.2, "sgstPct": 3.0, "sgstAmt": 13.96, "cgstPct": 3.0, "cgstAmt": 13.96, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 586.12, "execDays": 0, "creditDays": 0}, {"slNo": 54, "custGroup": "-", "customer": "PO004 Online Orders ( FRUT )", "searchName": "Online Orders ( FRUT )", "gstNo": "-", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/92", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/143", "soDate": "2026-12-22", "poNo": "#1129", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I133 IQF Strawberry 400 gms", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 2.0, "basicRate": 505.18, "basicValue": 1010.36, "sgstPct": 3.0, "sgstAmt": 25.26, "cgstPct": 3.0, "cgstAmt": 25.26, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 1060.88, "execDays": 0, "creditDays": 0}, {"slNo": 55, "custGroup": "-", "customer": "PO004 Online Orders ( FRUT )", "searchName": "Online Orders ( FRUT )", "gstNo": "-", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/93", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/145", "soDate": "2026-12-22", "poNo": "#1130", "salesExec": "FR-HO-E014 Madhumitha", "itemCategory": "FRUT-IQF", "product": "I121 IQF Cranberry 200 gms", "transporter": "Default", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 3.0, "basicRate": 321.42, "basicValue": 964.26, "sgstPct": 3.0, "sgstAmt": 24.11, "cgstPct": 3.0, "cgstAmt": 24.11, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 1012.48, "execDays": 0, "creditDays": 0}, {"slNo": 56, "custGroup": "-", "customer": "PC003 Cosmos Venture Solutions", "searchName": "Cosmos Venture Solutions", "gstNo": "29CLJPA6141G1Z7", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/94", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/157", "soDate": "2026-12-22", "poNo": "-", "salesExec": "FR-HO-E021 Mudith Shetty", "itemCategory": "FRUT-Frozen", "product": "I060 FROZEN Coconut Shreded", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 20.0, "basicRate": 170.0, "basicValue": 3400.0, "sgstPct": 3.0, "sgstAmt": 85.0, "cgstPct": 3.0, "cgstAmt": 85.0, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 3570.0, "execDays": 0, "creditDays": 0}, {"slNo": 57, "custGroup": "-", "customer": "PF001 FOURSTATES FOOD VENTURES LLP", "searchName": "FOURSTATES FOOD VENTURES LLP", "gstNo": "29AALFF2824L1Z1", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/95", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/149", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I045 FROZEN Passion Frut Puree With Seed", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 937.5, "basicValue": 937.5, "sgstPct": 3.0, "sgstAmt": 23.44, "cgstPct": 3.0, "cgstAmt": 23.44, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 984.38, "execDays": 0, "creditDays": 0}, {"slNo": 58, "custGroup": "-", "customer": "PF001 FOURSTATES FOOD VENTURES LLP", "searchName": "FOURSTATES FOOD VENTURES LLP", "gstNo": "29AALFF2824L1Z1", "state": "Karnataka", "city": "Bengaluru", "invoiceType": "PRODUCT", "invoiceNo": "FRUT/2627/INV/95", "invoiceDt": "2026-12-22", "soNo": "FRUT/2627/SO/149", "soDate": "2026-12-22", "poNo": "WA-22122026-05", "salesExec": "FR-HO-E005 Nishi P.B", "itemCategory": "FRUT-Frozen", "product": "I006 FROZEN Custard Apple Pulp", "transporter": "Porter", "ewbNo": "", "hsn": "8119090", "uom": "KGS", "qty": 1.0, "basicRate": 468.75, "basicValue": 468.75, "sgstPct": 3.0, "sgstAmt": 11.72, "cgstPct": 3.0, "cgstAmt": 11.72, "igstPct": 0.0, "igstAmt": 0.0, "grandTotal": 492.19, "execDays": 0, "creditDays": 0}];
-const SEED_AUDIT_LOG = [{"id": "AF-01", "date": "2026-12-22", "category": "Completeness", "severity": "High", "ref": "FRUT/2627/INV/85", "desc": "Invoice sequence jumps from INV/84 to INV/86 — INV/85 missing from Report.csv export.", "exposure": 0, "action": "Pull ERP audit log for INV/85 (cancelled, draft, or omitted). Do not delete or reuse without CA review.", "owner": "Accounts / CA", "status": "Open", "notes": ""}, {"id": "AF-02", "date": "2026-12-22", "category": "Pricing", "severity": "High", "ref": "INV/77 & INV/83 | I012 Blueberry", "desc": "PH4 billed 5 kg each same-day at ₹1,435/kg (INV/77) vs ₹575/kg (INV/83) — ₹860/kg gap.", "exposure": 4300.0, "action": "Verify PH4 POs (2026-12-22 vs 22-12-2026/1) with Mudith Shetty; issue CN/DN if mispriced (₹4,515 incl. GST).", "owner": "Mudith Shetty", "status": "Open", "notes": ""}, {"id": "AF-03", "date": "2026-12-22", "category": "GST / Tax", "severity": "High", "ref": "INV/77 & INV/83 | HSN 19059090", "desc": "I067 FROZEN Corn Tortilla 3 Inch charged 0% GST on both invoices (₹6,000 Basic); potential 5% GST = ₹300.", "exposure": 6000.0, "action": "Confirm with CA whether HSN 19059090 is exempt/nil-rated or missing GST slab in ERP.", "owner": "Accounts / CA", "status": "Open", "notes": ""}, {"id": "AF-04", "date": "2026-12-22", "category": "GST Compliance", "severity": "Medium", "ref": "INV/84 | FH308 Crew Commune", "desc": "Inter-state sale to Tamil Nadu (Salem) has blank GSTIN — confirm B2C vs missing GSTIN.", "exposure": 6910.31, "action": "Collect valid 15-char Tamil Nadu GSTIN or confirm B2C tagging prior to GSTR-1 filing.", "owner": "Mudith Shetty", "status": "Open", "notes": ""}, {"id": "AF-05", "date": "2026-12-22", "category": "Pricing", "severity": "Medium", "ref": "I047 IQF Strawberry (6 lines)", "desc": "Cross-customer rates span ₹150.00/kg (Vaikra, 60 kg) to ₹488.09/kg (Zenforest, 6 kg) — 225.4% spread.", "exposure": 46255.29, "action": "Verify rates match approved volume tiers/pack variants; enforce price-list guardrails in ERP.", "owner": "Mudith Shetty", "status": "Under Review", "notes": ""}, {"id": "AF-06", "date": "2026-12-22", "category": "HSN / Tax Master", "severity": "Medium", "ref": "I121 Cranberry 200g | INV/87 & 93", "desc": "Same SKU mapped to TWO HSN codes (8119091 Kerala @ ₹225/kg vs 8119090 Online @ ₹321.42/kg).", "exposure": 3214.26, "action": "Standardize single correct HSN in ERP item master with CA; reconcile B2B vs online price delta.", "owner": "ERP Admin", "status": "Open", "notes": ""}, {"id": "AF-07", "date": "2026-12-22", "category": "HSN / SAC Code", "severity": "Medium", "ref": "INV/84 | TCS/DIS/I072", "desc": "Frozen-berry HSN 8119090 applied to Thermocol (₹300), Dry Ice (₹500), and Freight (₹400).", "exposure": 1200.0, "action": "Confirm with CA whether ancillary charges are composite supply or need distinct HSN/SAC codes.", "owner": "Accounts / CA", "status": "Open", "notes": ""}, {"id": "AF-08", "date": "2026-12-22", "category": "Order Control", "severity": "Medium", "ref": "INV/91 & INV/95 | WA-22122026-05", "desc": "Identical WhatsApp PO reused across Symega (₹7,035.08) and Fourstates (₹1,476.57 GT).", "exposure": 8511.65, "action": "Enforce unique sequential WhatsApp order IDs per customer to prevent fulfillment/payment collisions.", "owner": "Nishi P.B", "status": "Open", "notes": ""}, {"id": "AF-09", "date": "2026-12-22", "category": "Pricing (Minor)", "severity": "Low", "ref": "INV/80 & INV/82 | I087 Filling", "desc": "PO004 Online Orders billed I087 Strawberry Filling 500g at ₹240.28 vs ₹231.42 same-day (3.8% gap).", "exposure": 471.7, "action": "Confirm minor channel pricing / rounding difference on online storefront orders.", "owner": "Madhumitha", "status": "Open", "notes": ""}, {"id": "AF-10", "date": "2026-12-22", "category": "ERP Export", "severity": "Low", "ref": "41 Karnataka Rows | SGST%/CGST%", "desc": "Export shows SGST%/CGST% = 3 (rounded integer), while actual billed rate is 2.5% + 2.5% = 5.0%.", "exposure": 0, "action": "Format tax-rate export columns to 2 decimals (2.50%) so automated audits avoid false 6% flags.", "owner": "ERP Admin", "status": "Open", "notes": ""}, {"id": "AF-11", "date": "2026-12-22", "category": "UOM Master", "severity": "Low", "ref": "INV/91 | I183 Mulberry 1 Kg", "desc": "SKU description specifies '1 Kg' pack but UOM is 'NOS' (Qty 2) instead of 'KGS'.", "exposure": 1250.0, "action": "Align UOM to KGS or confirm pack-to-weight inventory conversion rule in ERP.", "owner": "ERP Admin", "status": "Open", "notes": ""}, {"id": "AF-12", "date": "2026-12-22", "category": "Data Hygiene", "severity": "Low", "ref": "All 58 Rows | Serials / Pincode", "desc": "Blank Profit Centre/PO Date/Ewb cols; PO004 truncated pincode ('56'); State casing 'TAMILNADU'; Serial typos ('08, OB7', '3').", "exposure": 0, "action": "Standardize master data templates & verify e-way bill rules on consolidated shipments with CA.", "owner": "Operations / Dispatch", "status": "Open", "notes": ""}];
+// Keep your existing lines 706-709 intact right above this block:
+// <script>
+// // ==================== EMBEDDED BASELINE DATA (22-Dec-2026) ====================
+// const SEED_ROWS = [ ... ];       (58 valid rows from your index.html)
+// const SEED_AUDIT_LOG = [ ... ];  (12 valid items from your index.html)
 
 const STORAGE_KEY_ROWS = 'frut_eod_rows_v1';
 const STORAGE_KEY_COLL = 'frut_eod_coll_v1';
@@ -729,10 +25,10 @@ const INT = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
 function fmtINR(v) { return INR.format(Number(v) || 0); }
 function fmtINR0(v) { return INR0.format(Number(v) || 0); }
-function fmtPct(v, d=1) { return ((Number(v) || 0) * 100).toFixed(d) + '%'; }
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmtPct(v, d = 1) { return ((Number(v) || 0) * 100).toFixed(d) + '%'; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-function toast(msg, type='ok') {
+function toast(msg, type = 'ok') {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.className = 'toast show ' + (type === 'err' ? 'err' : 'ok');
@@ -747,10 +43,15 @@ function normState(s) {
   return t.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
 
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function parseDateISO(val) {
   if (val == null || val === '') return '';
   if (typeof val === 'number' && val > 20000 && val < 80000) {
-    // Excel serial date
+    // Excel serial date (UTC epoch)
     const d = new Date(Math.round((val - 25569) * 86400 * 1000));
     return d.toISOString().slice(0, 10);
   }
@@ -758,9 +59,12 @@ function parseDateISO(val) {
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   // DD-MM-YYYY or DD/MM/YYYY
   const m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   const d = new Date(s);
-  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  if (!isNaN(d.getTime())) {
+    // Use local date parts so IST/local midnight does not shift back 1 day
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
   return s;
 }
 
@@ -768,14 +72,14 @@ function fmtDateNice(iso) {
   if (!iso || iso === 'ALL DATES') return iso || '';
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return iso;
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${m[3]}-${months[Number(m[2])-1]}-${m[1]}`;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${m[3]}-${months[Number(m[2]) - 1]}-${m[1]}`;
 }
 
 function addDays(iso, days) {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return '';
-  const d = new Date(Date.UTC(Number(m[1]), Number(m[2])-1, Number(m[3]) + Number(days || 0)));
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(days || 0)));
   return d.toISOString().slice(0, 10);
 }
 
@@ -789,9 +93,8 @@ function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
 
 // ==================== INITIALIZATION ====================
 async function init() {
-  // Load saved UI states
   try { collStatus = JSON.parse(localStorage.getItem(STORAGE_KEY_COLL) || '{}'); } catch { collStatus = {}; }
-  try { auditLog = JSON.parse(localStorage.getItem(STORAGE_KEY_LOG) || 'null') || SEED_AUDIT_LOG.map(x => ({...x})); } catch { auditLog = SEED_AUDIT_LOG.map(x => ({...x})); }
+  try { auditLog = JSON.parse(localStorage.getItem(STORAGE_KEY_LOG) || 'null') || SEED_AUDIT_LOG.map(x => ({ ...x })); } catch { auditLog = SEED_AUDIT_LOG.map(x => ({ ...x })); }
   const savedGS = localStorage.getItem(STORAGE_KEY_GS) || '';
   if (savedGS) {
     document.getElementById('gsheetUrl').value = savedGS;
@@ -806,7 +109,6 @@ async function init() {
     if (gh.token) document.getElementById('ghToken').value = gh.token;
   } catch {}
 
-  // Priority: localStorage uploads > ./data/sales-data.json on GitHub Pages > embedded SEED_ROWS
   const savedRowsRaw = localStorage.getItem(STORAGE_KEY_ROWS);
   if (savedRowsRaw) {
     try {
@@ -818,8 +120,7 @@ async function init() {
     } catch {}
   }
   if (!allRows.length) {
-    allRows = SEED_ROWS.map(x => ({...x}));
-    // Try fetching ./data/sales-data.json if served via GitHub Pages / HTTP
+    allRows = SEED_ROWS.map(x => ({ ...x }));
     if (location.protocol.startsWith('http')) {
       try {
         const res = await fetch('./data/sales-data.json?t=' + Date.now());
@@ -871,11 +172,11 @@ function getUniqueDates() {
 
 function populateDateDropdown() {
   const sel = document.getElementById('dateSelect');
-  const dates = getUniqueDates().slice().reverse(); // desc
+  const dates = getUniqueDates().slice().reverse();
   const prev = selectedDate;
   sel.innerHTML = '';
   const oLatest = new Option(`LATEST (${dates[0] ? fmtDateNice(dates[0]) : '—'})`, 'LATEST');
-  const oAll = new Option(`ALL DATES (${dates.length} day${dates.length===1?'':'s'})`, 'ALL DATES');
+  const oAll = new Option(`ALL DATES (${dates.length} day${dates.length === 1 ? '' : 's'})`, 'ALL DATES');
   sel.add(oLatest);
   sel.add(oAll);
   dates.forEach(d => sel.add(new Option(fmtDateNice(d), d)));
@@ -902,6 +203,14 @@ function switchTab(name) {
   if (name === 'trend') setTimeout(renderTrendCharts, 30);
 }
 
+function jumpToDate(dt) {
+  if (!dt) return;
+  selectedDate = dt;
+  document.getElementById('dateSelect').value = dt;
+  switchTab('summary');
+  renderAll();
+}
+
 // ==================== COMPUTE AGGREGATIONS & AUDIT RULES ====================
 function analyzeRows(rows) {
   const basic = r2(rows.reduce((s, r) => s + r.basicValue, 0));
@@ -917,7 +226,6 @@ function analyzeRows(rows) {
   const sameDayExecGT = r2(rows.filter(r => r.execDays === 0).reduce((s, r) => s + r.grandTotal, 0));
   const creditGT = r2(rows.filter(r => r.creditDays > 0).reduce((s, r) => s + r.grandTotal, 0));
 
-  // Same-day, same-customer, same-product rate diff
   const keyRates = {};
   rows.forEach(r => {
     const k = `${r.invoiceDt}||${r.customer}||${r.product}`;
@@ -927,7 +235,6 @@ function analyzeRows(rows) {
   const rateDiffKeys = new Set(Object.keys(keyRates).filter(k => keyRates[k].size > 1));
   const rateDiffRows = rows.filter(r => rateDiffKeys.has(`${r.invoiceDt}||${r.customer}||${r.product}`));
 
-  // Invoices aggregation
   const invMap = new Map();
   rows.forEach(r => {
     if (!invMap.has(r.invoiceNo)) {
@@ -951,16 +258,14 @@ function analyzeRows(rows) {
     if (rateDiffKeys.has(`${r.invoiceDt}||${r.customer}||${r.product}`)) inv.hasRateDiff = true;
   });
 
-  const invoices = [...invMap.values()].sort((a, b) => (a.invoiceDt.localeCompare(b.invoiceDt) || ((a.seq||0)-(b.seq||0))));
-  // Shared PO check across distinct invoices (excl '-')
+  const invoices = [...invMap.values()].sort((a, b) => (a.invoiceDt.localeCompare(b.invoiceDt) || ((a.seq || 0) - (b.seq || 0))));
   const poCount = {};
   invoices.forEach(inv => {
     const p = String(inv.poNo || '').trim();
     if (p && p !== '-') poCount[p] = (poCount[p] || 0) + 1;
   });
 
-  // Sequence gaps
-  const validSeqs = [...new Set(invoices.map(i => i.seq).filter(s => s !== null))].sort((a,b) => a-b);
+  const validSeqs = [...new Set(invoices.map(i => i.seq).filter(s => s !== null))].sort((a, b) => a - b);
   const seqSet = new Set(validSeqs);
   const missingSeqs = [];
   if (validSeqs.length > 1) {
@@ -975,7 +280,21 @@ function analyzeRows(rows) {
     inv.gt = r2(inv.gt);
     inv.effGst = inv.basic > 0 ? inv.gst / inv.basic : 0;
     inv.diff = r2(inv.gt - (inv.basic + inv.gst));
-    inv.seqStatus = inv.seq === null ? 'N/A' : (inv.seq === validSeqs[0] ? 'OK (First)' : (seqSet.has(inv.seq - 1) ? 'OK' : `GAP: #${inv.seq - 1} Missing`));
+
+    if (inv.seq === null) {
+      inv.seqStatus = 'N/A';
+    } else if (inv.seq === validSeqs[0]) {
+      inv.seqStatus = 'OK (First)';
+    } else if (seqSet.has(inv.seq - 1)) {
+      inv.seqStatus = 'OK';
+    } else {
+      const prevIdx = validSeqs.indexOf(inv.seq) - 1;
+      const prevSeq = prevIdx >= 0 ? validSeqs[prevIdx] : inv.seq - 2;
+      const gapList = [];
+      for (let g = prevSeq + 1; g < inv.seq; g++) gapList.push(`#${g}`);
+      inv.seqStatus = `GAP: ${gapList.length ? gapList.join(', ') : '#' + (inv.seq - 1)} Missing`;
+    }
+
     if (inv.state !== 'Karnataka' && inv.gstNo === 'Missing') inv.flags.push('No GSTIN');
     if (inv.hasZeroGst) inv.flags.push('0% GST');
     if (inv.hasRateDiff) inv.flags.push('Rate Diff');
@@ -983,7 +302,6 @@ function analyzeRows(rows) {
     if (inv.seqStatus.startsWith('GAP')) inv.flags.push('Prev Gap');
   });
 
-  // Products aggregation
   const prodMap = new Map();
   rows.forEach(r => {
     if (!prodMap.has(r.product)) {
@@ -1012,29 +330,28 @@ function analyzeRows(rows) {
     return p;
   }).sort((a, b) => b.basic - a.basic);
 
-  // Automated 10 control checks
   const noGstinInterInvs = invoices.filter(i => i.state !== 'Karnataka' && i.gstNo === 'Missing');
   const sharedPoInvs = invoices.filter(i => i.poNo && i.poNo !== '-' && poCount[i.poNo] > 1);
   const dualHsnProds = products.filter(p => p.hsnList.length > 1);
-  const pack811Rows = rows.filter(r => ['PACKING MATERIAL','NON INVENTORY'].includes(r.itemCategory) && r.hsn === '8119090');
+  const pack811Rows = rows.filter(r => ['PACKING MATERIAL', 'NON INVENTORY'].includes(r.itemCategory) && r.hsn === '8119090');
   const uomMisProds = products.filter(p => /kg/i.test(p.product) && String(p.uom).toUpperCase() === 'NOS');
   const ewbInvs = invoices.filter(i => i.gt > 50000 && !String(i.ewbNo || '').trim());
   const roundTaxRows = rows.filter(r => r.sgstPct === 3 && r.basicValue > 0 && (r.sgstAmt / r.basicValue) < 0.027);
 
+  // FIXED: single closing bracket ]; (was ]];)
   const checks = [
-    { code:'CHK-01', label:'Invoice Sequence Gaps (INV/X to Y)', sev:'High', count: missingSeqs.length, exposure: 0, detail: missingSeqs.length ? `Missing: #${missingSeqs.join(', #')}` : 'Continuous sequence', action:'Pull ERP audit log for missing invoice numbers (cancelled, draft, or omitted). Do not reuse.' },
-    { code:'CHK-02', label:'Same-Day, Same-Customer Rate Variance', sev:'High', count: rateDiffRows.length, exposure: r2(rateDiffRows.reduce((s,r)=>s+r.basicValue,0)), detail:`${rateDiffKeys.size} SKU/customer pair(s)`, action:'See Products & Pricing Section 2 for exact invoices, customers, and rate deltas.' },
-    { code:'CHK-03', label:'0% GST Charged on Active Sales Lines', sev:'High', count: zeroGstRows.length, exposure: zeroGstBasic, detail:`Implied 5% GST ≈ ${fmtINR(zeroGstBasic*0.05)}`, action:'Verify with CA whether HSN is exempt/nil-rated or missing GST slab in ERP.' },
-    { code:'CHK-04', label:'Missing GSTIN on Inter-State Invoices', sev:'Medium', count: noGstinInterInvs.length, exposure: r2(noGstinInterInvs.reduce((s,i)=>s+i.gt,0)), detail: noGstinInterInvs.map(i=>i.invoiceNo).join(', ') || 'None', action:'Confirm unregistered B2C tagging vs missing 15-char GSTIN prior to GSTR-1 filing.' },
-    { code:'CHK-05', label:'Shared PO Ref Across >1 Invoice (excl. "-")', sev:'Medium', count: sharedPoInvs.length, exposure: r2(sharedPoInvs.reduce((s,i)=>s+i.gt,0)), detail: [...new Set(sharedPoInvs.map(i=>i.poNo))].join(', ') || 'None', action:'Enforce unique WhatsApp/email PO IDs per customer to prevent fulfillment collisions.' },
-    { code:'CHK-06', label:'Dual-HSN Codes Mapped to Same SKU', sev:'Medium', count: dualHsnProds.length, exposure: r2(dualHsnProds.reduce((s,p)=>s+p.basic,0)), detail: dualHsnProds.map(p=>p.product).join(', ') || 'None', action:'Standardize single correct HSN code per SKU in ERP item master.' },
-    { code:'CHK-07', label:'Fruit HSN 8119090 on Packing / Freight', sev:'Medium', count: pack811Rows.length, exposure: r2(pack811Rows.reduce((s,r)=>s+r.basicValue,0)), detail:`${pack811Rows.length} ancillary line(s)`, action:'Confirm composite supply vs distinct HSN/SAC codes for Thermocol, Dry Ice & Freight.' },
-    { code:'CHK-08', label:'UOM Mismatch ("kg" in SKU, UOM = "NOS")', sev:'Low', count: uomMisProds.length, exposure: r2(uomMisProds.reduce((s,p)=>s+p.basic,0)), detail: uomMisProds.map(p=>p.product).join(', ') || 'None', action:'Align SKU pack unit to KGS or confirm inventory conversion rule in ERP.' },
-    { code:'CHK-09', label:'Invoices > ₹50,000 GT Without E-Way Bill', sev:'High', count: ewbInvs.length, exposure: r2(ewbInvs.reduce((s,i)=>s+i.gt,0)), detail: ewbInvs.map(i=>i.invoiceNo).join(', ') || 'All below ₹50k or covered', action:'Generate E-Way Bill for invoices exceeding ₹50,000 GT (check consolidated dispatch rules).' },
-    { code:'CHK-10', label:'ERP Rounded Tax % (Shows 3% vs 2.5% Actual)', sev:'Low', count: roundTaxRows.length, exposure: 0, detail:`${roundTaxRows.length} Karnataka row(s)`, action:'Format tax-rate export column to 2 decimals (2.50%) to avoid false 6% tax alerts.' },
+    { code: 'CHK-01', label: 'Invoice Sequence Gaps (INV/X to Y)', sev: 'High', count: missingSeqs.length, exposure: 0, detail: missingSeqs.length ? `Missing: #${missingSeqs.join(', #')}` : 'Continuous sequence', action: 'Pull ERP audit log for missing invoice numbers (cancelled, draft, or omitted). Do not reuse.' },
+    { code: 'CHK-02', label: 'Same-Day, Same-Customer Rate Variance', sev: 'High', count: rateDiffRows.length, exposure: r2(rateDiffRows.reduce((s, r) => s + r.basicValue, 0)), detail: `${rateDiffKeys.size} SKU/customer pair(s)`, action: 'See Products & Pricing Section 2 for exact invoices, customers, and rate deltas.' },
+    { code: 'CHK-03', label: '0% GST Charged on Active Sales Lines', sev: 'High', count: zeroGstRows.length, exposure: zeroGstBasic, detail: `Implied 5% GST ≈ ${fmtINR(zeroGstBasic * 0.05)}`, action: 'Verify with CA whether HSN is exempt/nil-rated or missing GST slab in ERP.' },
+    { code: 'CHK-04', label: 'Missing GSTIN on Inter-State Invoices', sev: 'Medium', count: noGstinInterInvs.length, exposure: r2(noGstinInterInvs.reduce((s, i) => s + i.gt, 0)), detail: noGstinInterInvs.map(i => i.invoiceNo).join(', ') || 'None', action: 'Confirm unregistered B2C tagging vs missing 15-char GSTIN prior to GSTR-1 filing.' },
+    { code: 'CHK-05', label: 'Shared PO Ref Across >1 Invoice (excl. "-")', sev: 'Medium', count: sharedPoInvs.length, exposure: r2(sharedPoInvs.reduce((s, i) => s + i.gt, 0)), detail: [...new Set(sharedPoInvs.map(i => i.poNo))].join(', ') || 'None', action: 'Enforce unique WhatsApp/email PO IDs per customer to prevent fulfillment collisions.' },
+    { code: 'CHK-06', label: 'Dual-HSN Codes Mapped to Same SKU', sev: 'Medium', count: dualHsnProds.length, exposure: r2(dualHsnProds.reduce((s, p) => s + p.basic, 0)), detail: dualHsnProds.map(p => p.product).join(', ') || 'None', action: 'Standardize single correct HSN code per SKU in ERP item master.' },
+    { code: 'CHK-07', label: 'Fruit HSN 8119090 on Packing / Freight', sev: 'Medium', count: pack811Rows.length, exposure: r2(pack811Rows.reduce((s, r) => s + r.basicValue, 0)), detail: `${pack811Rows.length} ancillary line(s)`, action: 'Confirm composite supply vs distinct HSN/SAC codes for Thermocol, Dry Ice & Freight.' },
+    { code: 'CHK-08', label: 'UOM Mismatch ("kg" in SKU, UOM = "NOS")', sev: 'Low', count: uomMisProds.length, exposure: r2(uomMisProds.reduce((s, p) => s + p.basic, 0)), detail: uomMisProds.map(p => p.product).join(', ') || 'None', action: 'Align SKU pack unit to KGS or confirm inventory conversion rule in ERP.' },
+    { code: 'CHK-09', label: 'Invoices > ₹50,000 GT Without E-Way Bill', sev: 'High', count: ewbInvs.length, exposure: r2(ewbInvs.reduce((s, i) => s + i.gt, 0)), detail: ewbInvs.map(i => i.invoiceNo).join(', ') || 'All below ₹50k or covered', action: 'Generate E-Way Bill for invoices exceeding ₹50,000 GT (check consolidated dispatch rules).' },
+    { code: 'CHK-10', label: 'ERP Rounded Tax % (Shows 3% vs 2.5% Actual)', sev: 'Low', count: roundTaxRows.length, exposure: 0, detail: `${roundTaxRows.length} Karnataka row(s)`, action: 'Format tax-rate export column to 2 decimals (2.50%) to avoid false 6% tax alerts.' },
   ];
 
-  // Reconciliation checks
   const qtyRateSum = r2(rows.reduce((s, r) => s + r.qty * r.basicRate, 0));
   const invSumGT = r2(invoices.reduce((s, i) => s + i.gt, 0));
   const prodSumBasic = r2(products.reduce((s, p) => s + p.basic, 0));
@@ -1046,7 +363,6 @@ function analyzeRows(rows) {
     ['5. Invoice Number Sequence Continuity', missingSeqs.length ? invoices.length + missingSeqs.length : invoices.length, invoices.length, true],
   ];
 
-  // Groupings
   const groupBy = (keyFn) => {
     const m = new Map();
     rows.forEach(r => {
@@ -1072,8 +388,9 @@ function analyzeRows(rows) {
   const byTrans = groupBy(r => r.transporter || 'Default');
   const byCredit = groupBy(r => String(r.creditDays ?? 0)).sort((a, b) => Number(a.key) - Number(b.key));
   const byCust = groupBy(r => r.customer || 'Unknown').map(c => {
-    const sample = rows.find(r => r.customer === c.key);
-    const maxCr = Math.max(...rows.filter(r => r.customer === c.key).map(r => r.creditDays || 0));
+    const custRows = rows.filter(r => (r.customer || 'Unknown') === c.key);
+    const sample = custRows[0];
+    const maxCr = custRows.length ? Math.max(...custRows.map(r => r.creditDays || 0)) : 0;
     return { ...c, state: sample ? normState(sample.state) : '', creditDays: maxCr };
   }).sort((a, b) => b.basic - a.basic);
 
@@ -1096,7 +413,6 @@ function renderAll() {
   const dates = getUniqueDates();
   const activeLbl = getActiveDateKey() === 'ALL DATES' ? `All ${dates.length} Dates` : fmtDateNice(getActiveDateKey());
 
-  // Header & status pills
   document.getElementById('dataSourceInfo').innerHTML = `<strong>Active Source:</strong> ${esc(dataSourceLabel)} &nbsp;|&nbsp; <strong>Viewing:</strong> ${esc(activeLbl)}`;
   document.getElementById('tabDaysCount').textContent = dates.length + 'd';
   document.getElementById('tabInvCount').textContent = stats.invoices.length;
@@ -1136,34 +452,30 @@ function renderSummary(s) {
     <div class="kpi-card amber"><div class="kpi-label">Credit Exposure (30–45d GT)</div><div class="kpi-val">${fmtINR(s.creditGT)}</div><div class="kpi-sub">${fmtPct(creditPct)} of Grand Total deferred</div></div>
   `;
 
-  // Table A: State
   document.getElementById('tblState').innerHTML = `
     <thead><tr><th>State</th><th class="ctr">Supply</th><th class="num">Invoices</th><th class="num">Lines</th><th class="num">Basic (₹)</th><th class="num">% Share</th><th class="num">SGST (₹)</th><th class="num">CGST (₹)</th><th class="num">IGST (₹)</th><th class="num">Total GST (₹)</th><th class="num">Grand Total (₹)</th><th class="num">% GT</th></tr></thead>
     <tbody>${s.byState.map(g => `<tr>
-      <td><strong>${esc(g.key)}</strong></td><td class="ctr">${g.key==='Karnataka'?'Intra-state':'Inter-state'}</td>
+      <td><strong>${esc(g.key)}</strong></td><td class="ctr">${g.key === 'Karnataka' ? 'Intra-state' : 'Inter-state'}</td>
       <td class="num">${g.invCount}</td><td class="num">${g.lines}</td>
-      <td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtPct(s.basic?g.basic/s.basic:0)}</td>
+      <td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtPct(s.basic ? g.basic / s.basic : 0)}</td>
       <td class="num">${fmtINR(g.sgst)}</td><td class="num">${fmtINR(g.cgst)}</td><td class="num">${fmtINR(g.igst)}</td>
-      <td class="num">${fmtINR(g.gst)}</td><td class="num"><strong>${fmtINR(g.gt)}</strong></td><td class="num">${fmtPct(s.gt?g.gt/s.gt:0)}</td>
+      <td class="num">${fmtINR(g.gst)}</td><td class="num"><strong>${fmtINR(g.gt)}</strong></td><td class="num">${fmtPct(s.gt ? g.gt / s.gt : 0)}</td>
     </tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td><td class="ctr">All States</td><td class="num">${s.invoices.length}</td><td class="num">${s.rows.length}</td><td class="num">${fmtINR(s.basic)}</td><td class="num">100.0%</td><td class="num">${fmtINR(s.sgst)}</td><td class="num">${fmtINR(s.cgst)}</td><td class="num">${fmtINR(s.igst)}</td><td class="num">${fmtINR(s.totalGst)}</td><td class="num">${fmtINR(s.gt)}</td><td class="num">100.0%</td></tr></tfoot>
   `;
 
-  // Table B: Category
   document.getElementById('tblCat').innerHTML = `
     <thead><tr><th>Item Category</th><th class="num">Lines</th><th class="num">KGS</th><th class="num">NOS</th><th class="num">Basic (₹)</th><th class="num">GT (₹)</th><th class="num">% GT</th></tr></thead>
-    <tbody>${s.byCat.map(g => `<tr><td><strong>${esc(g.key)}</strong></td><td class="num">${g.lines}</td><td class="num">${NUM.format(g.kgs)}</td><td class="num">${NUM.format(g.nos)}</td><td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtINR(g.gt)}</td><td class="num">${fmtPct(s.gt?g.gt/s.gt:0)}</td></tr>`).join('')}</tbody>
+    <tbody>${s.byCat.map(g => `<tr><td><strong>${esc(g.key)}</strong></td><td class="num">${g.lines}</td><td class="num">${NUM.format(g.kgs)}</td><td class="num">${NUM.format(g.nos)}</td><td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtINR(g.gt)}</td><td class="num">${fmtPct(s.gt ? g.gt / s.gt : 0)}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td><td class="num">${s.rows.length}</td><td class="num">${NUM.format(s.kgs)}</td><td class="num">${NUM.format(s.nos)}</td><td class="num">${fmtINR(s.basic)}</td><td class="num">${fmtINR(s.gt)}</td><td class="num">100.0%</td></tr></tfoot>
   `;
 
-  // Table C: Sales Exec
   document.getElementById('tblExec').innerHTML = `
     <thead><tr><th>Sales Executive</th><th class="num">Inv</th><th class="num">Lines</th><th class="num">Basic (₹)</th><th class="num">GT (₹)</th><th class="num">Avg Inv GT</th></tr></thead>
-    <tbody>${s.byExec.map(g => `<tr><td><strong>${esc(g.key)}</strong></td><td class="num">${g.invCount}</td><td class="num">${g.lines}</td><td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtINR(g.gt)}</td><td class="num">${fmtINR(g.invCount?g.gt/g.invCount:0)}</td></tr>`).join('')}</tbody>
+    <tbody>${s.byExec.map(g => `<tr><td><strong>${esc(g.key)}</strong></td><td class="num">${g.invCount}</td><td class="num">${g.lines}</td><td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtINR(g.gt)}</td><td class="num">${fmtINR(g.invCount ? g.gt / g.invCount : 0)}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td><td class="num">${s.invoices.length}</td><td class="num">${s.rows.length}</td><td class="num">${fmtINR(s.basic)}</td><td class="num">${fmtINR(s.gt)}</td><td class="num">${fmtINR(aovGT)}</td></tr></tfoot>
   `;
 
-  // Table D: Credit
   const actDt = getActiveDateKey();
   document.getElementById('tblCredit').innerHTML = `
     <thead><tr><th>Credit Terms</th><th class="ctr">Due Date</th><th class="num">Inv</th><th class="num">Basic (₹)</th><th class="num">GT (₹)</th><th class="num">% GT</th></tr></thead>
@@ -1171,35 +483,32 @@ function renderSummary(s) {
       const d = Number(g.key);
       const lbl = d === 0 ? '0 Days (Immediate)' : `${d} Days Credit`;
       const due = actDt && actDt !== 'ALL DATES' ? fmtDateNice(addDays(actDt, d)) : 'Varies';
-      return `<tr><td><strong>${lbl}</strong></td><td class="ctr">${due}</td><td class="num">${g.invCount}</td><td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtINR(g.gt)}</td><td class="num">${fmtPct(s.gt?g.gt/s.gt:0)}</td></tr>`;
+      return `<tr><td><strong>${lbl}</strong></td><td class="ctr">${due}</td><td class="num">${g.invCount}</td><td class="num">${fmtINR(g.basic)}</td><td class="num">${fmtINR(g.gt)}</td><td class="num">${fmtPct(s.gt ? g.gt / s.gt : 0)}</td></tr>`;
     }).join('')}</tbody>
     <tfoot><tr><td>Total</td><td class="ctr">—</td><td class="num">${s.invoices.length}</td><td class="num">${fmtINR(s.basic)}</td><td class="num">${fmtINR(s.gt)}</td><td class="num">100.0%</td></tr></tfoot>
   `;
 
-  // Table E: Transporter
   document.getElementById('tblTrans').innerHTML = `
     <thead><tr><th>Transporter</th><th class="num">Inv</th><th class="num">KGS</th><th class="num">GT (₹)</th><th class="num">0d Exec Inv</th></tr></thead>
     <tbody>${s.byTrans.map(g => `<tr><td><strong>${esc(g.key)}</strong></td><td class="num">${g.invCount}</td><td class="num">${NUM.format(g.kgs)}</td><td class="num">${fmtINR(g.gt)}</td><td class="num">${g.exec0Count}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td>Total</td><td class="num">${s.invoices.length}</td><td class="num">${NUM.format(s.kgs)}</td><td class="num">${fmtINR(s.gt)}</td><td class="num">${s.invoices.filter(i=>i.execDays===0).length}</td></tr></tfoot>
+    <tfoot><tr><td>Total</td><td class="num">${s.invoices.length}</td><td class="num">${NUM.format(s.kgs)}</td><td class="num">${fmtINR(s.gt)}</td><td class="num">${s.invoices.filter(i => i.execDays === 0).length}</td></tr></tfoot>
   `;
 
-  // Table F: Top 10 Customers
   const top10 = s.byCust.slice(0, 10);
   const rest = s.byCust.slice(10);
-  const restBasic = r2(rest.reduce((a,c)=>a+c.basic,0));
-  const restGst = r2(rest.reduce((a,c)=>a+c.gst,0));
-  const restGt = r2(rest.reduce((a,c)=>a+c.gt,0));
-  const restInv = rest.reduce((a,c)=>a+c.invCount,0);
+  const restBasic = r2(rest.reduce((a, c) => a + c.basic, 0));
+  const restGst = r2(rest.reduce((a, c) => a + c.gst, 0));
+  const restGt = r2(rest.reduce((a, c) => a + c.gt, 0));
+  const restInv = rest.reduce((a, c) => a + c.invCount, 0);
   document.getElementById('tblTopCust').innerHTML = `
     <thead><tr><th class="ctr">Rank</th><th>Customer</th><th class="ctr">State</th><th class="num">Inv</th><th class="ctr">Credit (d)</th><th class="num">Basic (₹)</th><th class="num">% Share</th><th class="num">GST (₹)</th><th class="num">Grand Total (₹)</th><th class="num">Avg Inv GT</th></tr></thead>
     <tbody>
-      ${top10.map((c,i) => `<tr><td class="ctr">${i+1}</td><td><strong>${esc(c.key)}</strong></td><td class="ctr">${esc(c.state)}</td><td class="num">${c.invCount}</td><td class="ctr">${c.creditDays}</td><td class="num">${fmtINR(c.basic)}</td><td class="num">${fmtPct(s.basic?c.basic/s.basic:0)}</td><td class="num">${fmtINR(c.gst)}</td><td class="num"><strong>${fmtINR(c.gt)}</strong></td><td class="num">${fmtINR(c.invCount?c.gt/c.invCount:0)}</td></tr>`).join('')}
-      ${rest.length ? `<tr style="font-style:italic;color:var(--muted);"><td class="ctr">—</td><td>All Other Customers (${rest.length} accounts)</td><td class="ctr">Mixed</td><td class="num">${restInv}</td><td class="ctr">—</td><td class="num">${fmtINR(restBasic)}</td><td class="num">${fmtPct(s.basic?restBasic/s.basic:0)}</td><td class="num">${fmtINR(restGst)}</td><td class="num">${fmtINR(restGt)}</td><td class="num">${fmtINR(restInv?restGt/restInv:0)}</td></tr>` : ''}
+      ${top10.map((c, i) => `<tr><td class="ctr">${i + 1}</td><td><strong>${esc(c.key)}</strong></td><td class="ctr">${esc(c.state)}</td><td class="num">${c.invCount}</td><td class="ctr">${c.creditDays}</td><td class="num">${fmtINR(c.basic)}</td><td class="num">${fmtPct(s.basic ? c.basic / s.basic : 0)}</td><td class="num">${fmtINR(c.gst)}</td><td class="num"><strong>${fmtINR(c.gt)}</strong></td><td class="num">${fmtINR(c.invCount ? c.gt / c.invCount : 0)}</td></tr>`).join('')}
+      ${rest.length ? `<tr style="font-style:italic;color:var(--muted);"><td class="ctr">—</td><td>All Other Customers (${rest.length} accounts)</td><td class="ctr">Mixed</td><td class="num">${restInv}</td><td class="ctr">—</td><td class="num">${fmtINR(restBasic)}</td><td class="num">${fmtPct(s.basic ? restBasic / s.basic : 0)}</td><td class="num">${fmtINR(restGst)}</td><td class="num">${fmtINR(restGt)}</td><td class="num">${fmtINR(restInv ? restGt / restInv : 0)}</td></tr>` : ''}
     </tbody>
     <tfoot><tr><td class="ctr">—</td><td>Total (${s.byCust.length} Active Customers)</td><td class="ctr">All</td><td class="num">${s.invoices.length}</td><td class="ctr">—</td><td class="num">${fmtINR(s.basic)}</td><td class="num">100.0%</td><td class="num">${fmtINR(s.totalGst)}</td><td class="num">${fmtINR(s.gt)}</td><td class="num">${fmtINR(aovGT)}</td></tr></tfoot>
   `;
 
-  // Table G: Reconciliation
   document.getElementById('tblRecon').innerHTML = `
     <thead><tr><th>Control Check</th><th class="num">Source / Expected</th><th class="num">Table / Tab Total</th><th class="num">Variance</th><th class="ctr">Status</th></tr></thead>
     <tbody>${s.recons.map(([lbl, exp, act, isSeq]) => {
@@ -1229,7 +538,7 @@ function renderSummaryCharts(s) {
     options: {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtINR(ctx.raw) } } },
-      scales: { x: { ticks: { font: commonFont, callback: v => '₹'+(v/1000).toFixed(0)+'k' } }, y: { ticks: { font: commonFont } } }
+      scales: { x: { ticks: { font: commonFont, callback: v => '₹' + (v / 1000).toFixed(0) + 'k' } }, y: { ticks: { font: commonFont } } }
     }
   });
 
@@ -1243,7 +552,7 @@ function renderSummaryCharts(s) {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtINR(ctx.raw) } } },
-      scales: { y: { ticks: { font: commonFont, callback: v => '₹'+(v/1000).toFixed(0)+'k' } }, x: { ticks: { font: commonFont } } }
+      scales: { y: { ticks: { font: commonFont, callback: v => '₹' + (v / 1000).toFixed(0) + 'k' } }, x: { ticks: { font: commonFont } } }
     }
   });
 
@@ -1257,7 +566,7 @@ function renderSummaryCharts(s) {
     options: {
       indexAxis: 'y', responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtINR(ctx.raw) } } },
-      scales: { x: { ticks: { font: commonFont, callback: v => '₹'+(v/1000).toFixed(0)+'k' } }, y: { ticks: { font: commonFont } } }
+      scales: { x: { ticks: { font: commonFont, callback: v => '₹' + (v / 1000).toFixed(0) + 'k' } }, y: { ticks: { font: commonFont } } }
     }
   });
 
@@ -1266,14 +575,14 @@ function renderSummaryCharts(s) {
   charts.chartCredit = new Chart(document.getElementById('chartCredit'), {
     type: 'doughnut',
     data: {
-      labels: s.byCredit.map(g => Number(g.key)===0 ? '0 Days (Immediate)' : `${g.key} Days Credit`),
+      labels: s.byCredit.map(g => Number(g.key) === 0 ? '0 Days (Immediate)' : `${g.key} Days Credit`),
       datasets: [{ data: s.byCredit.map(g => g.gt), backgroundColor: crColors, borderColor: '#fff', borderWidth: 2 }]
     },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: '56%',
       plugins: {
         legend: { position: 'bottom', labels: { font: commonFont, boxWidth: 12 } },
-        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtINR(ctx.raw)} (${fmtPct(s.gt?ctx.raw/s.gt:0)})` } }
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtINR(ctx.raw)} (${fmtPct(s.gt ? ctx.raw / s.gt : 0)})` } }
       }
     }
   });
@@ -1297,17 +606,17 @@ function renderTrend() {
 
   document.getElementById('tblTrend').innerHTML = `
     <thead><tr><th>Invoice Date</th><th class="ctr">Day</th><th class="num">Inv</th><th class="num">Lines</th><th class="num">Cust</th><th class="num">KGS</th><th class="num">NOS</th><th class="num">Basic (₹)</th><th class="num">Total GST (₹)</th><th class="num">Eff GST %</th><th class="num">Grand Total (₹)</th><th class="num">Avg Inv GT</th><th class="num">0d Exec %</th><th class="num">Credit 30–45d</th><th class="num">DoD %</th><th class="num">Cumulative GT</th><th class="ctr">Flags</th></tr></thead>
-    <tbody>${lastDailyData.map(d => `<tr style="cursor:pointer;" onclick="selectedDate='${d.dt}';document.getElementById('dateSelect').value='${d.dt}';switchTab('summary');renderAll();">
+    <tbody>${lastDailyData.map(d => `<tr style="cursor:pointer;" data-dt="${esc(d.dt)}" onclick="jumpToDate(this.dataset.dt)">
       <td><strong>${fmtDateNice(d.dt)}</strong></td><td class="ctr">${d.day}</td>
       <td class="num">${d.st.invoices.length}</td><td class="num">${d.st.rows.length}</td><td class="num">${d.st.uniqueCusts}</td>
       <td class="num">${NUM.format(d.st.kgs)}</td><td class="num">${NUM.format(d.st.nos)}</td>
       <td class="num">${fmtINR(d.st.basic)}</td><td class="num">${fmtINR(d.st.totalGst)}</td>
-      <td class="num">${fmtPct(d.st.basic?d.st.totalGst/d.st.basic:0,2)}</td>
-      <td class="num"><strong>${fmtINR(d.st.gt)}</strong></td><td class="num">${fmtINR(d.st.invoices.length?d.st.gt/d.st.invoices.length:0)}</td>
-      <td class="num">${fmtPct(d.st.gt?d.st.sameDayExecGT/d.st.gt:0)}</td><td class="num">${fmtINR(d.st.creditGT)}</td>
-      <td class="num">${d.dod === null ? '—' : `<span class="badge ${d.dod>=0?'b-pass':'b-high'}">${d.dod>=0?'+':''}${fmtPct(d.dod)}</span>`}</td>
+      <td class="num">${fmtPct(d.st.basic ? d.st.totalGst / d.st.basic : 0, 2)}</td>
+      <td class="num"><strong>${fmtINR(d.st.gt)}</strong></td><td class="num">${fmtINR(d.st.invoices.length ? d.st.gt / d.st.invoices.length : 0)}</td>
+      <td class="num">${fmtPct(d.st.gt ? d.st.sameDayExecGT / d.st.gt : 0)}</td><td class="num">${fmtINR(d.st.creditGT)}</td>
+      <td class="num">${d.dod === null ? '—' : `<span class="badge ${d.dod >= 0 ? 'b-pass' : 'b-high'}">${d.dod >= 0 ? '+' : ''}${fmtPct(d.dod)}</span>`}</td>
       <td class="num">${fmtINR(d.cum)}</td>
-      <td class="ctr"><span class="badge ${d.st.triggeredChecks.length?'b-warn':'b-pass'}">${d.st.triggeredChecks.length}</span></td>
+      <td class="ctr"><span class="badge ${d.st.triggeredChecks.length ? 'b-warn' : 'b-pass'}">${d.st.triggeredChecks.length}</span></td>
     </tr>`).join('')}</tbody>
   `;
   if (document.getElementById('tab-trend').classList.contains('active')) renderTrendCharts();
@@ -1326,7 +635,7 @@ function renderTrendCharts() {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtINR(ctx.raw) } } },
-      scales: { y: { beginAtZero: true, ticks: { callback: v => '₹'+(v/1000).toFixed(0)+'k' } } }
+      scales: { y: { beginAtZero: true, ticks: { callback: v => '₹' + (v / 1000).toFixed(0) + 'k' } } }
     }
   });
 
@@ -1343,7 +652,7 @@ function renderTrendCharts() {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: ctx => fmtINR(ctx.raw) } } },
-      scales: { y: { beginAtZero: true, ticks: { callback: v => '₹'+(v/1000).toFixed(0)+'k' } } }
+      scales: { y: { beginAtZero: true, ticks: { callback: v => '₹' + (v / 1000).toFixed(0) + 'k' } } }
     }
   });
 }
@@ -1366,36 +675,36 @@ function renderInvoices(statsArg) {
     return true;
   });
 
-  const opts = ['Pending','Paid','Partial','Overdue','Disputed','On Hold (Audit)'];
+  const opts = ['Pending', 'Paid', 'Partial', 'Overdue', 'Disputed', 'On Hold (Audit)'];
   document.getElementById('tblInvoices').innerHTML = `
     <thead><tr><th>Invoice No</th><th class="ctr">Seq Check</th><th class="ctr">Date</th><th class="ctr">Exec(d)</th><th>PO No</th><th>Customer</th><th class="ctr">State</th><th>GSTIN</th><th>Sales Exec</th><th>Transporter</th><th class="ctr">Cr(d)</th><th class="ctr">Due Date</th><th class="num">KGS</th><th class="num">Basic (₹)</th><th class="num">GST (₹)</th><th class="num">Eff %</th><th class="num">Grand Total (₹)</th><th>Auto Flags</th><th class="ctr">Collection Status</th></tr></thead>
     <tbody>${list.map(inv => {
       const curSt = collStatus[inv.invoiceNo] || 'Pending';
       return `<tr>
         <td><strong>${esc(inv.invoiceNo)}</strong></td>
-        <td class="ctr"><span class="badge ${inv.seqStatus.startsWith('GAP')?'b-high':'b-pass'}">${esc(inv.seqStatus)}</span></td>
+        <td class="ctr"><span class="badge ${inv.seqStatus.startsWith('GAP') ? 'b-high' : 'b-pass'}">${esc(inv.seqStatus)}</span></td>
         <td class="ctr">${fmtDateNice(inv.invoiceDt)}</td>
         <td class="ctr">${inv.execDays}</td>
         <td>${esc(inv.poNo)}</td>
         <td>${esc(inv.customer)}</td>
         <td class="ctr">${esc(inv.state)}</td>
-        <td>${inv.gstNo==='Missing' ? '<span class="badge b-warn">Missing</span>' : esc(inv.gstNo)}</td>
-        <td>${esc(inv.salesExec.replace(/^FR-HO-E\d+\s*/,''))}</td>
+        <td>${inv.gstNo === 'Missing' ? '<span class="badge b-warn">Missing</span>' : esc(inv.gstNo)}</td>
+        <td>${esc(inv.salesExec.replace(/^FR-HO-E\d+\s*/, ''))}</td>
         <td>${esc(inv.transporter)}</td>
         <td class="ctr">${inv.creditDays}</td>
         <td class="ctr">${fmtDateNice(inv.dueDate)}</td>
         <td class="num">${NUM.format(inv.kgs)}</td>
         <td class="num">${fmtINR(inv.basic)}</td>
         <td class="num">${fmtINR(inv.gst)}</td>
-        <td class="num">${inv.effGst < 0.049 ? `<span class="badge b-warn">${fmtPct(inv.effGst,2)}</span>` : fmtPct(inv.effGst,2)}</td>
+        <td class="num">${inv.effGst < 0.049 ? `<span class="badge b-warn">${fmtPct(inv.effGst, 2)}</span>` : fmtPct(inv.effGst, 2)}</td>
         <td class="num"><strong>${fmtINR(inv.gt)}</strong></td>
-        <td>${inv.flags.length ? inv.flags.map(f=>`<span class="badge b-warn" style="margin:1px;">${esc(f)}</span>`).join(' ') : '<span class="badge b-pass">OK</span>'}</td>
-        <td class="ctr"><select class="ctrl" style="padding:3px 6px;font-size:11px;background:${curSt==='Paid'?'#E6F4EA':curSt==='On Hold (Audit)'?'#FEE2E2':'#FFF8DC'};" onchange="setCollStatus('${esc(inv.invoiceNo)}', this.value)">
-          ${opts.map(o => `<option value="${o}" ${o===curSt?'selected':''}>${o}</option>`).join('')}
+        <td>${inv.flags.length ? inv.flags.map(f => `<span class="badge b-warn" style="margin:1px;">${esc(f)}</span>`).join(' ') : '<span class="badge b-pass">OK</span>'}</td>
+        <td class="ctr"><select class="ctrl" data-inv="${esc(inv.invoiceNo)}" style="padding:3px 6px;font-size:11px;background:${curSt === 'Paid' ? '#E6F4EA' : curSt === 'On Hold (Audit)' ? '#FEE2E2' : '#FFF8DC'};" onchange="setCollStatus(this.dataset.inv, this.value)">
+          ${opts.map(o => `<option value="${o}" ${o === curSt ? 'selected' : ''}>${o}</option>`).join('')}
         </select></td>
       </tr>`;
     }).join('')}</tbody>
-    <tfoot><tr><td colspan="12">Showing ${list.length} of ${s.invoices.length} Invoices</td><td class="num">${NUM.format(list.reduce((a,i)=>a+i.kgs,0))}</td><td class="num">${fmtINR(list.reduce((a,i)=>a+i.basic,0))}</td><td class="num">${fmtINR(list.reduce((a,i)=>a+i.gst,0))}</td><td class="num">${fmtPct(list.reduce((a,i)=>a+i.basic,0)?list.reduce((a,i)=>a+i.gst,0)/list.reduce((a,i)=>a+i.basic,0):0,2)}</td><td class="num">${fmtINR(list.reduce((a,i)=>a+i.gt,0))}</td><td colspan="2"></td></tr></tfoot>
+    <tfoot><tr><td colspan="12">Showing ${list.length} of ${s.invoices.length} Invoices</td><td class="num">${NUM.format(list.reduce((a, i) => a + i.kgs, 0))}</td><td class="num">${fmtINR(list.reduce((a, i) => a + i.basic, 0))}</td><td class="num">${fmtINR(list.reduce((a, i) => a + i.gst, 0))}</td><td class="num">${fmtPct(list.reduce((a, i) => a + i.basic, 0) ? list.reduce((a, i) => a + i.gst, 0) / list.reduce((a, i) => a + i.basic, 0) : 0, 2)}</td><td class="num">${fmtINR(list.reduce((a, i) => a + i.gt, 0))}</td><td colspan="2"></td></tr></tfoot>
   `;
 }
 
@@ -1425,15 +734,14 @@ function renderProducts(statsArg) {
       <td><strong>${esc(p.product)}</strong></td><td>${esc(p.category)}</td>
       <td class="ctr">${esc(p.hsnList.join(' / '))}</td><td class="ctr">${esc(p.uom)}</td>
       <td class="num">${p.lines}</td><td class="num">${NUM.format(p.qty)}</td>
-      <td class="num">${fmtINR(p.basic)}</td><td class="num">${fmtPct(s.basic?p.basic/s.basic:0)}</td>
+      <td class="num">${fmtINR(p.basic)}</td><td class="num">${fmtPct(s.basic ? p.basic / s.basic : 0)}</td>
       <td class="num">${fmtINR(p.gst)}</td><td class="num">${fmtINR(p.gt)}</td>
       <td class="num">${fmtINR(p.wtdRate)}</td><td class="num">${fmtINR(p.minRate)}</td><td class="num">${fmtINR(p.maxRate)}</td>
-      <td class="num">${p.spreadPct>0.5 ? `<span class="badge b-high">${fmtPct(p.spreadPct)}</span>` : (p.spreadPct>0.1 ? `<span class="badge b-warn">${fmtPct(p.spreadPct)}</span>` : fmtPct(p.spreadPct))}</td>
-      <td>${p.flags.length ? p.flags.map(f=>`<span class="badge b-warn" style="margin:1px;">${esc(f)}</span>`).join(' ') : '<span class="badge b-pass">OK</span>'}</td>
+      <td class="num">${p.spreadPct > 0.5 ? `<span class="badge b-high">${fmtPct(p.spreadPct)}</span>` : (p.spreadPct > 0.1 ? `<span class="badge b-warn">${fmtPct(p.spreadPct)}</span>` : fmtPct(p.spreadPct))}</td>
+      <td>${p.flags.length ? p.flags.map(f => `<span class="badge b-warn" style="margin:1px;">${esc(f)}</span>`).join(' ') : '<span class="badge b-pass">OK</span>'}</td>
     </tr>`).join('')}</tbody>
   `;
 
-  // Section 2: Same-day rate diff
   const wtdMap = Object.fromEntries(s.products.map(p => [p.product, p.wtdRate]));
   document.getElementById('tblRateDiff').innerHTML = s.rateDiffRows.length ? `
     <thead><tr><th>Product (SKU)</th><th>Invoice No</th><th>Customer</th><th class="ctr">Date</th><th>Sales Exec</th><th class="num">Qty</th><th class="num">Billed Rate</th><th class="num">Avg Rate</th><th class="num">Basic (₹)</th><th class="num">Variance vs Avg</th><th class="ctr">Severity</th></tr></thead>
@@ -1441,7 +749,7 @@ function renderProducts(statsArg) {
       const avg = wtdMap[r.product] || 0;
       const v = (r.basicRate - avg) * r.qty;
       const high = avg > 0 && Math.abs(r.basicRate - avg) / avg > 0.2;
-      return `<tr><td><strong>${esc(r.product)}</strong></td><td>${esc(r.invoiceNo)}</td><td>${esc(r.customer)}</td><td class="ctr">${fmtDateNice(r.invoiceDt)}</td><td>${esc(r.salesExec.replace(/^FR-HO-E\d+\s*/,''))}</td><td class="num">${NUM.format(r.qty)}</td><td class="num"><strong>${fmtINR(r.basicRate)}</strong></td><td class="num">${fmtINR(avg)}</td><td class="num">${fmtINR(r.basicValue)}</td><td class="num">${fmtINR(v)}</td><td class="ctr"><span class="badge ${high?'b-high':'b-warn'}">${high?'High (>20%)':'Minor'}</span></td></tr>`;
+      return `<tr><td><strong>${esc(r.product)}</strong></td><td>${esc(r.invoiceNo)}</td><td>${esc(r.customer)}</td><td class="ctr">${fmtDateNice(r.invoiceDt)}</td><td>${esc(r.salesExec.replace(/^FR-HO-E\d+\s*/, ''))}</td><td class="num">${NUM.format(r.qty)}</td><td class="num"><strong>${fmtINR(r.basicRate)}</strong></td><td class="num">${fmtINR(avg)}</td><td class="num">${fmtINR(r.basicValue)}</td><td class="num">${fmtINR(v)}</td><td class="ctr"><span class="badge ${high ? 'b-high' : 'b-warn'}">${high ? 'High (>20%)' : 'Minor'}</span></td></tr>`;
     }).join('')}</tbody>
   ` : `<tbody><tr><td class="ctr" style="padding:18px;color:var(--pass-fg);font-weight:600;">✓ No same-day, same-customer rate discrepancies detected for this date selection.</td></tr></tbody>`;
 }
@@ -1465,27 +773,27 @@ function renderAudit(statsArg) {
     <thead><tr><th class="ctr">Code</th><th>Control Check</th><th class="ctr">Severity</th><th class="ctr">Status</th><th class="num">Count</th><th class="num">Exposure (₹)</th><th>Detail / Affected Refs</th><th>Recommended Verification</th></tr></thead>
     <tbody>${s.checks.map(c => `<tr>
       <td class="ctr"><strong>${c.code}</strong></td><td>${esc(c.label)}</td>
-      <td class="ctr"><span class="badge ${c.sev==='High'?'b-high':c.sev==='Medium'?'b-warn':'b-info'}">${c.sev}</span></td>
-      <td class="ctr"><span class="badge ${c.count>0?'b-high':'b-pass'}">${c.count>0?'FLAGGED':'PASS'}</span></td>
-      <td class="num"><strong>${c.count}</strong></td><td class="num">${c.exposure>0 ? fmtINR(c.exposure) : '—'}</td>
+      <td class="ctr"><span class="badge ${c.sev === 'High' ? 'b-high' : c.sev === 'Medium' ? 'b-warn' : 'b-info'}">${c.sev}</span></td>
+      <td class="ctr"><span class="badge ${c.count > 0 ? 'b-high' : 'b-pass'}">${c.count > 0 ? 'FLAGGED' : 'PASS'}</span></td>
+      <td class="num"><strong>${c.count}</strong></td><td class="num">${c.exposure > 0 ? fmtINR(c.exposure) : '—'}</td>
       <td style="max-width:200px;font-size:11.5px;">${esc(c.detail)}</td><td style="max-width:260px;font-size:11.5px;">${esc(c.action)}</td>
     </tr>`).join('')}</tbody>
   `;
 
-  const owners = ['Mudith Shetty','Madhumitha','Rajesh Menon','Nishi P.B','Accounts / CA','Operations / Dispatch','ERP Admin'];
-  const statuses = ['Open','Under Review','Escalated to CA','Resolved'];
+  const owners = ['Mudith Shetty', 'Madhumitha', 'Rajesh Menon', 'Nishi P.B', 'Accounts / CA', 'Operations / Dispatch', 'ERP Admin'];
+  const statuses = ['Open', 'Under Review', 'Escalated to CA', 'Resolved'];
   document.getElementById('tblAuditLog').innerHTML = `
     <thead><tr><th class="ctr">ID</th><th class="ctr">Date</th><th class="ctr">Severity</th><th>Ref</th><th>Issue Description</th><th class="num">Exposure (₹)</th><th>Recommended Action</th><th class="ctr">Assigned To</th><th class="ctr">Status</th></tr></thead>
     <tbody>${auditLog.map((a, idx) => `<tr>
       <td class="ctr"><strong>${esc(a.id)}</strong></td>
       <td class="ctr">${fmtDateNice(a.date)}</td>
-      <td class="ctr"><span class="badge ${a.severity==='High'?'b-high':a.severity==='Medium'?'b-warn':'b-info'}">${esc(a.severity)}</span></td>
+      <td class="ctr"><span class="badge ${a.severity === 'High' ? 'b-high' : a.severity === 'Medium' ? 'b-warn' : 'b-info'}">${esc(a.severity)}</span></td>
       <td style="font-size:11.5px;">${esc(a.ref)}</td>
       <td style="max-width:260px;font-size:11.5px;">${esc(a.desc)}</td>
-      <td class="num">${a.exposure>0?fmtINR(a.exposure):'—'}</td>
+      <td class="num">${a.exposure > 0 ? fmtINR(a.exposure) : '—'}</td>
       <td style="max-width:240px;font-size:11.5px;">${esc(a.action)}</td>
-      <td class="ctr"><select class="ctrl" style="padding:3px 6px;font-size:11px;" onchange="updateAuditField(${idx},'owner',this.value)">${owners.map(o=>`<option ${o===a.owner?'selected':''}>${o}</option>`).join('')}</select></td>
-      <td class="ctr"><select class="ctrl" style="padding:3px 6px;font-size:11px;background:${a.status==='Resolved'?'#E6F4EA':a.status==='Escalated to CA'?'#FEE2E2':'#FFF8DC'};" onchange="updateAuditField(${idx},'status',this.value)">${statuses.map(o=>`<option ${o===a.status?'selected':''}>${o}</option>`).join('')}</select></td>
+      <td class="ctr"><select class="ctrl" style="padding:3px 6px;font-size:11px;" onchange="updateAuditField(${idx},'owner',this.value)">${owners.map(o => `<option ${o === a.owner ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+      <td class="ctr"><select class="ctrl" style="padding:3px 6px;font-size:11px;background:${a.status === 'Resolved' ? '#E6F4EA' : a.status === 'Escalated to CA' ? '#FEE2E2' : '#FFF8DC'};" onchange="updateAuditField(${idx},'status',this.value)">${statuses.map(o => `<option ${o === a.status ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
     </tr>`).join('')}</tbody>
   `;
 }
@@ -1496,24 +804,32 @@ function updateAuditField(idx, field, val) {
   renderAudit();
   toast('Audit log updated');
 }
+
 function toggleAddFlag() {
   const el = document.getElementById('addFlagForm');
   el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
+
 function addAuditLogItem() {
   const desc = document.getElementById('afDesc').value.trim();
   if (!desc) return toast('Enter an issue description', 'err');
   const id = 'AF-' + String(auditLog.length + 1).padStart(2, '0');
   auditLog.unshift({
-    id, date: getActiveDateKey() === 'ALL DATES' ? new Date().toISOString().slice(0,10) : getActiveDateKey(),
+    id,
+    date: getActiveDateKey() === 'ALL DATES' ? todayISO() : getActiveDateKey(),
     category: document.getElementById('afCat').value.trim() || 'General',
     severity: document.getElementById('afSev').value,
     ref: document.getElementById('afRef').value.trim() || 'General',
-    desc, exposure: Number(document.getElementById('afExp').value) || 0,
+    desc,
+    exposure: Number(document.getElementById('afExp').value) || 0,
     action: document.getElementById('afAct').value.trim() || 'Review and resolve',
-    owner: 'Accounts / CA', status: 'Open', notes: ''
+    owner: 'Accounts / CA',
+    status: 'Open',
+    notes: ''
   });
   localStorage.setItem(STORAGE_KEY_LOG, JSON.stringify(auditLog));
+  ['afRef', 'afCat', 'afExp', 'afDesc', 'afAct'].forEach(fid => { document.getElementById(fid).value = ''; });
+  document.getElementById('afSev').value = 'High';
   document.getElementById('addFlagForm').style.display = 'none';
   renderAudit();
   toast(`Added ${id} to Audit Log`);
@@ -1529,7 +845,7 @@ function renderRawPreview(rows) {
       <td>${esc(r.customer)}</td><td class="ctr">${esc(normState(r.state))}</td><td>${esc(r.itemCategory)}</td>
       <td>${esc(r.product)}</td><td class="ctr">${esc(r.hsn)}</td><td class="ctr">${esc(r.uom)}</td>
       <td class="num">${NUM.format(r.qty)}</td><td class="num">${fmtINR(r.basicRate)}</td>
-      <td class="num">${fmtINR(r.basicValue)}</td><td class="num">${fmtINR(r.sgstAmt+r.cgstAmt+r.igstAmt)}</td>
+      <td class="num">${fmtINR(r.basicValue)}</td><td class="num">${fmtINR(r.sgstAmt + r.cgstAmt + r.igstAmt)}</td>
       <td class="num"><strong>${fmtINR(r.grandTotal)}</strong></td>
     </tr>`).join('')}</tbody>
   `;
@@ -1541,7 +857,7 @@ function renderStorageStats() {
   const kb = (JSON.stringify(allRows).length / 1024).toFixed(1);
   document.getElementById('storageStats').innerHTML = `
     <strong>Stored Rows:</strong> ${INT.format(allRows.length)} &nbsp;|&nbsp;
-    <strong>Dates:</strong> ${dates.length} (${dates.length ? fmtDateNice(dates[0]) + ' → ' + fmtDateNice(dates[dates.length-1]) : '—'}) &nbsp;|&nbsp;
+    <strong>Dates:</strong> ${dates.length} (${dates.length ? fmtDateNice(dates[0]) + ' → ' + fmtDateNice(dates[dates.length - 1]) : '—'}) &nbsp;|&nbsp;
     <strong>Cumulative GT:</strong> ${fmtINR(totalGT)} &nbsp;|&nbsp;
     <strong>Size:</strong> ${kb} KB
   `;
@@ -1604,10 +920,9 @@ function mapObjectRow(raw, idx) {
   };
 }
 
-function parseDelimitedText(text, forceDelim=null) {
+function parseDelimitedText(text, forceDelim = null) {
   const clean = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   if (!clean.trim()) return [];
-  // Detect delimiter using first line outside quotes
   let delim = forceDelim;
   if (!delim) {
     let tabs = 0, commas = 0, inQ = false;
@@ -1620,7 +935,6 @@ function parseDelimitedText(text, forceDelim=null) {
     }
     delim = tabs > commas ? '\t' : ',';
   }
-  // Full RFC-4180 state-machine parser (handles multi-line quoted Bill To / Ship To cells!)
   const rawGrid = [];
   let row = [], cur = '', inQ = false;
   for (let i = 0; i < clean.length; i++) {
@@ -1652,7 +966,7 @@ function parseDelimitedText(text, forceDelim=null) {
 
   const firstNorm = rawGrid[0].map(normKey);
   const hasHeader = firstNorm.includes('invoiceno') || firstNorm.includes('invoicedt') || firstNorm.includes('basicvalue');
-  const defaultCols = ['Sl No','Customer Group','Customer','Search Name','GST No','State','City','Bill To','Ship To','Profit Centre','Invoice Type','Invoice No','Invoice Dt','SO No','SO Date','PO No','PO Date','Sales Executive','Item Category','Product','Description','Serial Nos','Transporter','Shipment No','Ewb No','Ewb Dt.','BuyBack Amt','Warranty (Months)','HSN','UOM','Qty','Basic Rate','Basic Value','SGST %','SGST Amt','CGST %','CGST Amt','IGST %','IGST Amt','Grand Total','Execution Days','Credit Days'];
+  const defaultCols = ['Sl No', 'Customer Group', 'Customer', 'Search Name', 'GST No', 'State', 'City', 'Bill To', 'Ship To', 'Profit Centre', 'Invoice Type', 'Invoice No', 'Invoice Dt', 'SO No', 'SO Date', 'PO No', 'PO Date', 'Sales Executive', 'Item Category', 'Product', 'Description', 'Serial Nos', 'Transporter', 'Shipment No', 'Ewb No', 'Ewb Dt.', 'BuyBack Amt', 'Warranty (Months)', 'HSN', 'UOM', 'Qty', 'Basic Rate', 'Basic Value', 'SGST %', 'SGST Amt', 'CGST %', 'CGST Amt', 'IGST %', 'IGST Amt', 'Grand Total', 'Execution Days', 'Credit Days'];
   const headers = hasHeader ? rawGrid[0] : defaultCols;
   const dataLines = hasHeader ? rawGrid.slice(1) : rawGrid;
   return dataLines.map((cells, idx) => {
@@ -1664,8 +978,8 @@ function parseDelimitedText(text, forceDelim=null) {
 
 function setupDropzone() {
   const dz = document.getElementById('dropzone');
-  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
-  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
   dz.addEventListener('drop', e => {
     const file = e.dataTransfer.files[0];
     if (file) processFile(file);
@@ -1688,7 +1002,6 @@ function processFile(file) {
     const reader = new FileReader();
     reader.onload = ev => {
       const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-      // Prefer "Raw Sales Data" if user uploads workbook, else first sheet
       const sheetName = wb.SheetNames.find(n => /raw/i.test(n)) || wb.SheetNames[0];
       const ws = wb.Sheets[sheetName];
       const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
@@ -1770,7 +1083,7 @@ function normalizeGSheetCsvUrl(url) {
   const m = u.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
   if (m) {
     const gidMatch = u.match(/gid=(\d+)/);
-    return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${gidMatch ? '&gid='+gidMatch[1] : ''}`;
+    return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${gidMatch ? '&gid=' + gidMatch[1] : ''}`;
   }
   return u;
 }
@@ -1828,7 +1141,8 @@ async function pushToGitHub() {
   const token = document.getElementById('ghToken').value.trim();
   if (!owner || !repo || !token) return toast('Enter GitHub owner, repo name, and fine-grained PAT.', 'err');
 
-  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+  const encodedPath = path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
   const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
   try {
     let sha = undefined;
@@ -1842,13 +1156,13 @@ async function pushToGitHub() {
     let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
     const b64 = btoa(bin);
     const body = {
-      message: `EOD Sales update (${new Date().toISOString().slice(0,10)}) — ${allRows.length} rows`,
+      message: `EOD Sales update (${todayISO()}) — ${allRows.length} rows`,
       content: b64, branch, ...(sha ? { sha } : {})
     };
     const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
     if (!putRes.ok) {
       const eTxt = await putRes.text();
-      throw new Error(`HTTP ${putRes.status}: ${eTxt.slice(0,120)}`);
+      throw new Error(`HTTP ${putRes.status}: ${eTxt.slice(0, 120)}`);
     }
     toast(`Pushed ${allRows.length} rows to ${owner}/${repo}:${path}!`);
   } catch (err) {
@@ -1857,7 +1171,7 @@ async function pushToGitHub() {
 }
 
 // ==================== EXPORTS & RESET ====================
-function downloadText(content, filename, mime='text/plain') {
+function downloadText(content, filename, mime = 'text/plain') {
   const blob = new Blob([content], { type: mime + ';charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1878,30 +1192,30 @@ function csvCell(v) {
 
 function exportInvoicesCSV() {
   const s = _cachedStats || analyzeRows(getFilteredRows());
-  const hdr = ['Invoice No','Seq Check','Invoice Dt','Exec Days','PO No','Customer','State','City','GSTIN','Sales Exec','Transporter','Credit Days','Due Date','KGS','NOS','Basic','SGST','CGST','IGST','Total GST','Eff GST %','Grand Total','Flags','Collection Status'];
+  const hdr = ['Invoice No', 'Seq Check', 'Invoice Dt', 'Exec Days', 'PO No', 'Customer', 'State', 'City', 'GSTIN', 'Sales Exec', 'Transporter', 'Credit Days', 'Due Date', 'KGS', 'NOS', 'Basic', 'SGST', 'CGST', 'IGST', 'Total GST', 'Eff GST %', 'Grand Total', 'Flags', 'Collection Status'];
   const lines = [hdr.join(',')].concat(s.invoices.map(i => [
-    i.invoiceNo,i.seqStatus,i.invoiceDt,i.execDays,i.poNo,i.customer,i.state,i.city,i.gstNo,i.salesExec,i.transporter,i.creditDays,i.dueDate,i.kgs,i.nos,i.basic,i.sgst,i.cgst,i.igst,i.gst,(i.effGst*100).toFixed(2)+'%',i.gt,i.flags.join('; '),collStatus[i.invoiceNo]||'Pending'
+    i.invoiceNo, i.seqStatus, i.invoiceDt, i.execDays, i.poNo, i.customer, i.state, i.city, i.gstNo, i.salesExec, i.transporter, i.creditDays, i.dueDate, i.kgs, i.nos, i.basic, i.sgst, i.cgst, i.igst, i.gst, (i.effGst * 100).toFixed(2) + '%', i.gt, i.flags.join('; '), collStatus[i.invoiceNo] || 'Pending'
   ].map(csvCell).join(',')));
   downloadText(lines.join('\n'), `Invoice_Register_${getActiveDateKey()}.csv`, 'text/csv');
 }
 
 function exportAllCSV() {
-  const hdr = ['Sl No','Customer Group','Customer','Search Name','GST No','State','City','Invoice Type','Invoice No','Invoice Dt','SO No','SO Date','PO No','Sales Executive','Item Category','Product','Transporter','Ewb No','HSN','UOM','Qty','Basic Rate','Basic Value','SGST %','SGST Amt','CGST %','CGST Amt','IGST %','IGST Amt','Grand Total','Execution Days','Credit Days'];
+  const hdr = ['Sl No', 'Customer Group', 'Customer', 'Search Name', 'GST No', 'State', 'City', 'Invoice Type', 'Invoice No', 'Invoice Dt', 'SO No', 'SO Date', 'PO No', 'Sales Executive', 'Item Category', 'Product', 'Transporter', 'Ewb No', 'HSN', 'UOM', 'Qty', 'Basic Rate', 'Basic Value', 'SGST %', 'SGST Amt', 'CGST %', 'CGST Amt', 'IGST %', 'IGST Amt', 'Grand Total', 'Execution Days', 'Credit Days'];
   const lines = [hdr.join(',')].concat(allRows.map(r => [
-    r.slNo,r.custGroup,r.customer,r.searchName,r.gstNo,r.state,r.city,r.invoiceType,r.invoiceNo,r.invoiceDt,r.soNo,r.soDate,r.poNo,r.salesExec,r.itemCategory,r.product,r.transporter,r.ewbNo,r.hsn,r.uom,r.qty,r.basicRate,r.basicValue,r.sgstPct,r.sgstAmt,r.cgstPct,r.cgstAmt,r.igstPct,r.igstAmt,r.grandTotal,r.execDays,r.creditDays
+    r.slNo, r.custGroup, r.customer, r.searchName, r.gstNo, r.state, r.city, r.invoiceType, r.invoiceNo, r.invoiceDt, r.soNo, r.soDate, r.poNo, r.salesExec, r.itemCategory, r.product, r.transporter, r.ewbNo, r.hsn, r.uom, r.qty, r.basicRate, r.basicValue, r.sgstPct, r.sgstAmt, r.cgstPct, r.cgstAmt, r.igstPct, r.igstAmt, r.grandTotal, r.execDays, r.creditDays
   ].map(csvCell).join(',')));
   downloadText(lines.join('\n'), 'FRUT_Sales_All_Dates.csv', 'text/csv');
 }
 
 function downloadTemplateCSV() {
-  const cols = ['Sl No','Customer Group','Customer','Search Name','GST No','State','City','Bill To','Ship To','Profit Centre','Invoice Type','Invoice No','Invoice Dt','SO No','SO Date','PO No','PO Date','Sales Executive','Item Category','Product','Description','Serial Nos','Transporter','Shipment No','Ewb No','Ewb Dt.','BuyBack Amt','Warranty (Months)','HSN','UOM','Qty','Basic Rate','Basic Value','SGST %','SGST Amt','CGST %','CGST Amt','IGST %','IGST Amt','Grand Total','Execution Days','Credit Days'];
+  const cols = ['Sl No', 'Customer Group', 'Customer', 'Search Name', 'GST No', 'State', 'City', 'Bill To', 'Ship To', 'Profit Centre', 'Invoice Type', 'Invoice No', 'Invoice Dt', 'SO No', 'SO Date', 'PO No', 'PO Date', 'Sales Executive', 'Item Category', 'Product', 'Description', 'Serial Nos', 'Transporter', 'Shipment No', 'Ewb No', 'Ewb Dt.', 'BuyBack Amt', 'Warranty (Months)', 'HSN', 'UOM', 'Qty', 'Basic Rate', 'Basic Value', 'SGST %', 'SGST Amt', 'CGST %', 'CGST Amt', 'IGST %', 'IGST Amt', 'Grand Total', 'Execution Days', 'Credit Days'];
   downloadText(cols.join(',') + '\n', 'FRUT_Daily_Upload_Template_42Cols.csv', 'text/csv');
 }
 
 function resetToBaseline() {
   if (!confirm('Reset browser uploads back to the embedded 22-Dec-2026 baseline (58 rows)?')) return;
   localStorage.removeItem(STORAGE_KEY_ROWS);
-  allRows = SEED_ROWS.map(x => ({...x}));
+  allRows = SEED_ROWS.map(x => ({ ...x }));
   dataSourceLabel = 'Embedded Baseline (22-Dec-2026)';
   selectedDate = 'LATEST';
   populateDateDropdown();
@@ -1910,6 +1224,3 @@ function resetToBaseline() {
 }
 
 init();
-</script>
-</body>
-</html>
